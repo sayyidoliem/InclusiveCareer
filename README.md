@@ -36,6 +36,29 @@ flutter pub get
 flutter run
 ```
 
+## Deploy otomatis ke Vercel
+
+Workflow GitHub Actions di `.github/workflows/deploy-vercel.yml` membangun
+Flutter Web dan melakukan production deploy ke Vercel setiap ada push ke branch
+`main`. Workflow ini juga dapat dijalankan manual dari tab **Actions** di GitHub.
+
+1. Pasang Vercel CLI (`npm install --global vercel`), lalu dari folder proyek
+   jalankan `vercel link` dan pilih proyek Vercel yang sudah dibuat. Baca
+   `orgId` dan `projectId` dari `.vercel/project.json`.
+2. Buat token di pengaturan akun Vercel.
+3. Di repository GitHub, buka **Settings > Secrets and variables > Actions**,
+   lalu tambahkan repository secrets berikut:
+   - `VERCEL_TOKEN`: token dari akun Vercel.
+   - `VERCEL_ORG_ID`: nilai `orgId`.
+   - `VERCEL_PROJECT_ID`: nilai `projectId`.
+4. Commit dan push perubahan ke `main`. Status build/deploy dapat dilihat di
+   tab **Actions**.
+
+Workflow membangun aplikasi di GitHub Actions dan mengirim hasil statis ke
+Vercel, jadi Flutter SDK tidak perlu dipasang di Vercel dan build command di
+pengaturan Vercel tidak perlu diubah. Jangan commit token atau file `.vercel`
+ke repository.
+
 ## Supabase (opsional)
 
 Tanpa konfigurasi, aplikasi memakai data contoh lokal. Untuk membaca lowongan
