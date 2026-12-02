@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
+
+import 'screens/home_shell.dart';
+import 'state/accessibility_controller.dart';
+import 'theme/app_theme.dart';
+
+class InclusiveCareerApp extends StatelessWidget {
+  const InclusiveCareerApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.watch<AccessibilityController>().settings;
+
+    return MaterialApp(
+      title: 'InclusiveCareer',
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(settings),
+      locale: const Locale('id'),
+      supportedLocales: const [Locale('id'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => _TextScale(
+        factor: settings.textScale,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: const HomeShell(),
+    );
+  }
+}
+
+/// Mengalikan ukuran teks sistem dengan pengaturan ukuran teks aplikasi.
+class _TextScale extends StatelessWidget {
+  const _TextScale({required this.factor, required this.child});
+
+  final double factor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final systemScale = mediaQuery.textScaler.scale(1);
+    return MediaQuery(
+      data: mediaQuery.copyWith(
+        textScaler: TextScaler.linear(systemScale * factor),
+      ),
+      child: child,
+    );
+  }
+}
