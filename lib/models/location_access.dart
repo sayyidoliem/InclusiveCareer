@@ -24,6 +24,8 @@ class LocationAccess {
     this.wheelchairFriendly,
     this.stairsFree,
     this.nearbyTransitDistanceMeters,
+    this.latitude,
+    this.longitude,
     this.verificationStatus = VerificationStatus.notVerified,
     this.lastVerified,
   });
@@ -37,6 +39,8 @@ class LocationAccess {
   final bool? wheelchairFriendly;
   final bool? stairsFree;
   final int? nearbyTransitDistanceMeters;
+  final double? latitude;
+  final double? longitude;
   final VerificationStatus verificationStatus;
   final DateTime? lastVerified;
 
@@ -50,6 +54,8 @@ class LocationAccess {
     'wheelchairFriendly': wheelchairFriendly,
     'stairsFree': stairsFree,
     'nearbyTransitDistanceMeters': nearbyTransitDistanceMeters,
+    'latitude': latitude,
+    'longitude': longitude,
     'verificationStatus': verificationStatus.name,
     'lastVerified': lastVerified?.toIso8601String(),
   };
@@ -66,6 +72,8 @@ class LocationAccess {
       stairsFree: json['stairsFree'] as bool?,
       nearbyTransitDistanceMeters: (json['nearbyTransitDistanceMeters'] as num?)
           ?.toInt(),
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
       verificationStatus: VerificationStatus.values.firstWhere(
         (status) => status.name == json['verificationStatus'],
         orElse: () => VerificationStatus.notVerified,

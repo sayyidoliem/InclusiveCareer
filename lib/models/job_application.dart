@@ -9,6 +9,8 @@ class JobApplication {
     required this.message,
     required this.submittedAt,
     this.accommodationNeeds,
+    this.cvFileName,
+    this.cvStorageReference,
   });
 
   final String jobId;
@@ -18,18 +20,22 @@ class JobApplication {
   final String email;
   final String message;
   final String? accommodationNeeds;
+  final String? cvFileName;
+  final String? cvStorageReference;
   final DateTime submittedAt;
 
   Map<String, dynamic> toJson() => {
-        'jobId': jobId,
-        'jobTitle': jobTitle,
-        'company': company,
-        'applicantName': applicantName,
-        'email': email,
-        'message': message,
-        'accommodationNeeds': accommodationNeeds,
-        'submittedAt': submittedAt.toIso8601String(),
-      };
+    'jobId': jobId,
+    'jobTitle': jobTitle,
+    'company': company,
+    'applicantName': applicantName,
+    'email': email,
+    'message': message,
+    'accommodationNeeds': accommodationNeeds,
+    'cvFileName': cvFileName,
+    'cvStorageReference': cvStorageReference,
+    'submittedAt': submittedAt.toIso8601String(),
+  };
 
   factory JobApplication.fromJson(Map<String, dynamic> json) {
     return JobApplication(
@@ -40,6 +46,8 @@ class JobApplication {
       email: json['email'] as String,
       message: json['message'] as String,
       accommodationNeeds: json['accommodationNeeds'] as String?,
+      cvFileName: json['cvFileName'] as String?,
+      cvStorageReference: json['cvStorageReference'] as String?,
       submittedAt: DateTime.parse(json['submittedAt'] as String),
     );
   }

@@ -48,22 +48,25 @@ ThemeData buildAppTheme(AccessibilitySettings settings) {
 
 /// Membuat versi tebal dari semua gaya teks di TextTheme.
 TextTheme _makeBoldTextTheme(TextTheme base) {
+  TextStyle? bold(TextStyle? style) =>
+      style?.copyWith(fontWeight: FontWeight.w700);
+
   return TextTheme(
-    displayLarge: base.displayLarge?.apply(fontWeightDelta: 2),
-    displayMedium: base.displayMedium?.apply(fontWeightDelta: 2),
-    displaySmall: base.displaySmall?.apply(fontWeightDelta: 2),
-    headlineLarge: base.headlineLarge?.apply(fontWeightDelta: 2),
-    headlineMedium: base.headlineMedium?.apply(fontWeightDelta: 2),
-    headlineSmall: base.headlineSmall?.apply(fontWeightDelta: 2),
-    titleLarge: base.titleLarge?.apply(fontWeightDelta: 2),
-    titleMedium: base.titleMedium?.apply(fontWeightDelta: 2),
-    titleSmall: base.titleSmall?.apply(fontWeightDelta: 2),
-    bodyLarge: base.bodyLarge?.apply(fontWeightDelta: 2),
-    bodyMedium: base.bodyMedium?.apply(fontWeightDelta: 2),
-    bodySmall: base.bodySmall?.apply(fontWeightDelta: 2),
-    labelLarge: base.labelLarge?.apply(fontWeightDelta: 2),
-    labelMedium: base.labelMedium?.apply(fontWeightDelta: 2),
-    labelSmall: base.labelSmall?.apply(fontWeightDelta: 2),
+    displayLarge: bold(base.displayLarge),
+    displayMedium: bold(base.displayMedium),
+    displaySmall: bold(base.displaySmall),
+    headlineLarge: bold(base.headlineLarge),
+    headlineMedium: bold(base.headlineMedium),
+    headlineSmall: bold(base.headlineSmall),
+    titleLarge: bold(base.titleLarge),
+    titleMedium: bold(base.titleMedium),
+    titleSmall: bold(base.titleSmall),
+    bodyLarge: bold(base.bodyLarge),
+    bodyMedium: bold(base.bodyMedium),
+    bodySmall: bold(base.bodySmall),
+    labelLarge: bold(base.labelLarge),
+    labelMedium: bold(base.labelMedium),
+    labelSmall: bold(base.labelSmall),
   );
 }
 

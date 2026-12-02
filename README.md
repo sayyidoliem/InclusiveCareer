@@ -14,16 +14,18 @@ disabilitas menilai lowongan, akses tempat kerja, dan pengalaman kandidat lain.
   belum diketahui, termasuk tahapan rekrutmen dan bentuk tes.
 - Penilaian kecocokan dengan alasan, termasuk pembeda antara kondisi yang
   diketahui tidak tersedia dan informasi yang belum dicantumkan.
-- Petunjuk lokasi, pilihan rute Google Maps, jarak transportasi umum, dan status
-  verifikasi aksesibilitas. Titik awal perjalanan dapat disimpan dan dipakai
-  untuk meminta estimasi jarak/rute di Google Maps.
+- Peta lokasi interaktif berbasis OpenStreetMap, pilihan rute Google Maps,
+  jarak transportasi umum, dan status verifikasi aksesibilitas. Bila koordinat
+  tepat belum tersedia, peta hanya menunjukkan area perkiraan kota.
+- Profil aksesibilitas dipilih melalui dialog dan langsung dipakai sebagai
+  filter pencarian lowongan.
 - Formulir laporan akses lokasi dengan pilihan kondisi akses, catatan, dan foto
   pintu masuk, lobi, lift, toilet, atau parkir yang disimpan di perangkat.
 - Ulasan anonim dengan jawaban survei per kategori, ringkasan berdasarkan
   kebutuhan aksesibilitas, pencarian komentar, filter peran/status verifikasi,
   dan urutan waktu.
-- Formulir lamaran dengan penyimpanan draf lokal atau pembukaan draf email
-  untuk diperiksa dan dikirim sendiri oleh pengguna.
+- Formulir lamaran langsung dengan unggah CV PDF/DOC/DOCX (maksimal 2 MB),
+  disimpan di perangkat bersama data lamaran.
 - Pengaturan ukuran teks, kontras, teks tebal, mode gelap, dan pengurangan
   animasi, serta ringkasan lowongan berbahasa sederhana.
 
@@ -63,15 +65,18 @@ flutter analyze
 ## Batasan
 
 Lowongan lokal dan ulasan contoh bersifat fiktif. Profil, pencarian tersimpan,
-lamaran, laporan lokasi, dan survei tetap disimpan di perangkat; integrasi
-autentikasi dan sinkronisasi data tersebut belum tersedia. Belum ada notifikasi
-otomatis atau verifikasi ulasan oleh perusahaan. Petunjuk rute membuka Google
-Maps, tetapi tidak menjamin rute tersebut bebas tangga atau ramah kursi roda.
+lamaran, CV, laporan lokasi, dan survei tetap disimpan di perangkat; integrasi
+autentikasi dan sinkronisasi lamaran belum tersedia. Pengajuan dalam aplikasi
+belum diterima perusahaan sampai layanan backend terhubung. Belum ada notifikasi
+otomatis atau verifikasi ulasan oleh perusahaan. Peta memakai ubin
+OpenStreetMap; lokasi kantor hanya akurat jika koordinat disediakan. Server ubin
+publik dipakai untuk prototipe; untuk penggunaan produksi, pilih penyedia ubin
+yang sesuai kebijakan dan skala penggunaan. Petunjuk rute Google Maps tidak
+menjamin rute bebas tangga atau ramah kursi roda.
 Informasi yang belum tersedia ditampilkan sebagai belum diketahui dan tidak
 boleh dianggap sebagai aksesibilitas yang sudah terverifikasi.
 Pencarian suara memakai layanan pengenalan suara yang tersedia di perangkat;
 izin mikrofon diperlukan, dan ketersediaan serta pemrosesan audio mengikuti
-platform perangkat. Aplikasi belum menghitung jarak langsung, menyediakan peta
-internal, mengirim lamaran/draf email secara otomatis, mengirim laporan akses ke
-perusahaan/pengguna lain, atau memverifikasi informasi tempat kerja. Foto
-laporan hanya disimpan secara lokal.
+platform perangkat. Aplikasi belum menghitung jarak langsung, mengirim lamaran
+atau CV ke perusahaan, mengirim laporan akses ke perusahaan/pengguna lain, atau
+memverifikasi informasi tempat kerja. Foto laporan hanya disimpan secara lokal.

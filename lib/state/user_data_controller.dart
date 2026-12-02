@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/company.dart';
@@ -103,12 +104,23 @@ class UserDataController extends ChangeNotifier {
     await _prefs.setStringList(_savedJobIdsKey, List<String>.of(_savedJobIds));
   }
 
-  Future<void> addApplication(JobApplication application) async {
+  Future<bool> addApplication(JobApplication application) async {
     _applications.insert(0, application);
     notifyListeners();
-    await _prefs.setStringList(_applicationsKey, [
-      for (final item in _applications) jsonEncode(item.toJson()),
-    ]);
+    try {
+      final saved = await _prefs.setStringList(_applicationsKey, [
+        for (final item in _applications) jsonEncode(item.toJson()),
+      ]);
+      if (!saved) {
+        _applications.remove(application);
+        notifyListeners();
+      }
+      return saved;
+    } on PlatformException {
+      _applications.remove(application);
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> updateAccessibilityProfile({

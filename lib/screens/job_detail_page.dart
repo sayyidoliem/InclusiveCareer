@@ -75,6 +75,7 @@ class JobDetailPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),
           child: ListView(
+            key: const ValueKey('job-detail-list'),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
               Semantics(

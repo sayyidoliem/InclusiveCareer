@@ -152,6 +152,7 @@ class _LocationReportFormPageState extends State<LocationReportFormPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: ListView(
+            key: const ValueKey('location-report-form-list'),
             padding: const EdgeInsets.all(16),
             children: [
               Text(

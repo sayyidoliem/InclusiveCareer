@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../models/job.dart';
 import '../models/job_application.dart';
 import '../state/user_data_controller.dart';
-import '../utils/application_email.dart';
+import '../utils/application_cv_storage.dart';
 
 /// Formulir lamaran. Lamaran disimpan di perangkat karena backend belum tersedia.
 class ApplyPage extends StatefulWidget {
@@ -28,6 +29,8 @@ class _ApplyPageState extends State<ApplyPage> {
   final TextEditingController _messageController = TextEditingController();
   final TextEditingController _accommodationController =
       TextEditingController();
+  PlatformFile? _selectedCv;
+  int? _selectedCvSize;
   bool _isSubmitting = false;
 
   @override
@@ -43,62 +46,124 @@ class _ApplyPageState extends State<ApplyPage> {
     if (_isSubmitting) return;
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) return;
+    final cv = _selectedCv;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final userDataController = context.read<UserDataController>();
 
     setState(() => _isSubmitting = true);
+    String? cvStorageReference;
+    try {
+      if (cv != null) {
+        cvStorageReference = await storeApplicationCv(cv);
+      }
+      final accommodation = _accommodationController.text.trim();
+      final application = JobApplication(
+        jobId: widget.job.id,
+        jobTitle: widget.job.title,
+        company: widget.job.company,
+        applicantName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        message: _messageController.text.trim(),
+        accommodationNeeds: accommodation.isEmpty ? null : accommodation,
+        cvFileName: cv?.name,
+        cvStorageReference: cvStorageReference,
+        submittedAt: DateTime.now(),
+      );
+      final saved = await userDataController.addApplication(application);
+      if (!mounted) return;
+      if (!saved) {
+        if (cvStorageReference != null) {
+          await deleteApplicationCv(cvStorageReference);
+        }
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Lamaran gagal disimpan. Periksa ruang penyimpanan.'),
+          ),
+        );
+        return;
+      }
 
-    final accommodation = _accommodationController.text.trim();
-    final application = JobApplication(
-      jobId: widget.job.id,
-      jobTitle: widget.job.title,
-      company: widget.job.company,
-      applicantName: _nameController.text.trim(),
-      email: _emailController.text.trim(),
-      message: _messageController.text.trim(),
-      accommodationNeeds: accommodation.isEmpty ? null : accommodation,
-      submittedAt: DateTime.now(),
-    );
-
-    final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    await context.read<UserDataController>().addApplication(application);
-
-    navigator.pop();
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Draf lamaran disimpan di perangkat ini.')),
-    );
+      navigator.pop();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Lamaran disimpan di perangkat ini. Perusahaan belum menerima lamaran.',
+          ),
+        ),
+      );
+    } on ApplicationCvStorageException catch (error) {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } on PlatformException catch (error) {
+      if (cvStorageReference != null) {
+        await deleteApplicationCv(cvStorageReference);
+      }
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              'Penyimpanan lamaran gagal: ${error.message ?? error.code}',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
-  Future<void> _openEmailDraft() async {
-    if (_isSubmitting) return;
-    final isValid = _formKey.currentState?.validate() ?? false;
-    if (!isValid) return;
-
-    final accommodation = _accommodationController.text.trim();
-    final uri = buildApplicationEmailDraft(
-      widget.job,
-      applicantName: _nameController.text.trim(),
-      applicantEmail: _emailController.text.trim(),
-      message: _messageController.text.trim(),
-      accommodationNeeds: accommodation,
-    );
-    if (uri == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Kontak email rekrutmen belum tersedia.')),
+  Future<void> _pickCv() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['pdf', 'doc', 'docx'],
       );
-      return;
+      if (!mounted || files.isEmpty) return;
+      final file = files.single;
+      if (!const {
+        'pdf',
+        'doc',
+        'docx',
+      }.contains(file.extension?.toLowerCase())) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text('Pilih CV berformat PDF, DOC, atau DOCX.'),
+          ),
+        );
+        return;
+      }
+      final size = await file.length();
+      if (!mounted) return;
+      if (size == null) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Ukuran file CV tidak dapat dibaca.')),
+        );
+        return;
+      }
+      if (size > maxApplicationCvBytes) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Ukuran CV maksimal 2 MB.')),
+        );
+        return;
+      }
+      setState(() {
+        _selectedCv = file;
+        _selectedCvSize = size;
+      });
+    } on PlatformException catch (error) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              'File CV tidak dapat dipilih: ${error.message ?? error.code}',
+            ),
+          ),
+        );
+      }
     }
-
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          opened
-              ? 'Draf email dibuka. Periksa isinya lalu tekan Kirim di aplikasi email.'
-              : 'Aplikasi email tidak dapat dibuka. Draf belum dikirim.',
-        ),
-      ),
-    );
   }
 
   static String? _required(String? value, String message) {
@@ -189,20 +254,46 @@ class _ApplyPageState extends State<ApplyPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: _isSubmitting ? null : _pickCv,
+                  icon: const Icon(Icons.upload_file),
+                  label: Text(
+                    _selectedCv == null
+                        ? 'Unggah CV opsional (PDF/DOC/DOCX)'
+                        : 'Ganti CV',
+                  ),
+                ),
+                if (_selectedCv != null) ...[
+                  const SizedBox(height: 8),
+                  ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(_selectedCv!.name),
+                    subtitle: Text(
+                      '${((_selectedCvSize ?? 0) / 1024).ceil()} KB · maksimal 2 MB',
+                    ),
+                    trailing: IconButton(
+                      tooltip: 'Hapus CV yang dipilih',
+                      onPressed: _isSubmitting
+                          ? null
+                          : () => setState(() {
+                              _selectedCv = null;
+                              _selectedCvSize = null;
+                            }),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
                 Text(
-                  'Anda dapat menyimpan draf di perangkat atau membuka draf email. Email tidak terkirim sebelum Anda menekan Kirim di aplikasi email.',
+                  'Lamaran disimpan di perangkat ini. Jika melampirkan CV, file juga disimpan lokal. Perusahaan belum menerima lamaran karena layanan pengiriman belum terhubung.',
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: _isSubmitting ? null : _submit,
-                  child: const Text('Simpan draf di perangkat'),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: _openEmailDraft,
-                  icon: const Icon(Icons.email_outlined),
-                  label: const Text('Buka draf email lamaran'),
+                  child: Text(
+                    _isSubmitting ? 'Menyimpan...' : 'Ajukan lamaran',
+                  ),
                 ),
               ],
             ),

@@ -19,7 +19,8 @@ class ApplicationsPage extends StatelessWidget {
           ? const MessageView(
               icon: Icons.assignment_outlined,
               title: 'Belum ada lamaran',
-              message: 'Lamaran yang Anda kirim akan muncul di sini.',
+              message:
+                  'Lamaran yang Anda simpan di perangkat akan muncul di sini.',
             )
           : Center(
               child: ConstrainedBox(
@@ -59,14 +60,24 @@ class _ApplicationCard extends StatelessWidget {
             Text(application.company),
             const SizedBox(height: 8),
             Text(
-              'Dikirim ${_formatDateTime(application.submittedAt)}',
+              'Disimpan ${_formatDateTime(application.submittedAt)}',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 4),
             Text(
-              'Status: draf disimpan di perangkat ini; belum terkirim',
+              'Status: tersimpan di perangkat ini; belum diterima perusahaan',
               style: theme.textTheme.bodyMedium,
             ),
+            if (application.cvFileName != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.description_outlined),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('CV: ${application.cvFileName}')),
+                ],
+              ),
+            ],
             if (accommodation != null) ...[
               const SizedBox(height: 8),
               Text('Kebutuhan akomodasi: $accommodation'),

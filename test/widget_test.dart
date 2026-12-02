@@ -14,6 +14,7 @@ import 'package:inclusive_career/models/saved_job_search.dart';
 import 'package:inclusive_career/state/accessibility_controller.dart';
 import 'package:inclusive_career/state/job_catalog.dart';
 import 'package:inclusive_career/state/user_data_controller.dart';
+import 'package:inclusive_career/theme/app_theme.dart';
 import 'package:inclusive_career/utils/job_compatibility.dart';
 import 'package:inclusive_career/utils/application_email.dart';
 import 'package:inclusive_career/utils/job_filter.dart';
@@ -51,7 +52,25 @@ Future<void> _pumpApp(
   await tester.pumpAndSettle();
 }
 
+Future<void> _scrollToEnd(WidgetTester tester, String listKey) async {
+  final scrollable = find
+      .descendant(
+        of: find.byKey(ValueKey(listKey)),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  final state = tester.state<ScrollableState>(scrollable);
+  state.position.jumpTo(state.position.maxScrollExtent);
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  test('teks tebal aman untuk gaya teks tanpa bobot bawaan', () {
+    final theme = buildAppTheme(const AccessibilitySettings(boldText: true));
+
+    expect(theme.textTheme.bodyMedium?.fontWeight, FontWeight.w700);
+  });
+
   group('logika filter dan kecocokan', () {
     test('filter jenis disabilitas dan cara kerja', () {
       final result = filterJobs(
@@ -318,7 +337,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Menampilkan 6 dari 6 lowongan'), findsOneWidget);
-    expect(find.byType(FilterChip), findsWidgets);
+    expect(find.text('Pilih fasilitas yang dibutuhkan'), findsOneWidget);
     expect(find.byTooltip('Cari dengan suara'), findsOneWidget);
   });
 
@@ -368,9 +387,17 @@ void main() {
   testWidgets('filter fasilitas memperbarui hasil', (tester) async {
     await _pumpApp(tester);
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+    await tester.tap(find.text('Pilih fasilitas yang dibutuhkan'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Juru bahasa isyarat'));
+    await tester.scrollUntilVisible(
+      find.text('Juru bahasa isyarat'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(
+      find.widgetWithText(CheckboxListTile, 'Juru bahasa isyarat'),
+    );
+    await tester.tap(find.text('Simpan pilihan'));
     await tester.pumpAndSettle();
 
     expect(find.text('Menampilkan 1 dari 6 lowongan'), findsOneWidget);
@@ -546,12 +573,48 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Lihat cara ke lokasi'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('job-detail-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.tap(find.text('Lihat cara ke lokasi'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Peta lokasi kerja'),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('location-page-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('Peta lokasi kerja'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('location-page-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.enterText(find.byType(TextField), 'Stasiun Bandung');
+    await tester.scrollUntilVisible(
+      find.text('Simpan titik awal'),
+      120,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('location-page-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.tap(find.text('Simpan titik awal'));
     await tester.pumpAndSettle();
 
@@ -574,34 +637,45 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Lihat cara ke lokasi'),
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('job-detail-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.tap(find.text('Lihat cara ke lokasi'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Laporkan akses dan unggah foto'),
-      300,
-      scrollable: find.byType(Scrollable).first,
+    expect(find.byKey(const ValueKey('location-page-list')), findsOneWidget);
+    expect(
+      find
+          .descendant(
+            of: find.byKey(const ValueKey('location-page-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+      findsOneWidget,
     );
+    await _scrollToEnd(tester, 'location-page-list');
+    await tester.ensureVisible(find.text('Laporkan akses dan unggah foto'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Laporkan akses dan unggah foto'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Catatan tambahan'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await _scrollToEnd(tester, 'location-report-form-list');
+    await tester.ensureVisible(find.text('Catatan tambahan'));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byType(TextField),
       'Jalur masuk rata dan dapat dilewati.',
     );
     await tester.tap(find.text('Simpan laporan di perangkat'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
+    await _scrollToEnd(tester, 'location-page-list');
+    await tester.ensureVisible(
       find.text('Catatan: Jalur masuk rata dan dapat dilewati.'),
-      250,
-      scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
 
     expect(
       find.textContaining('belum dikirim atau diverifikasi'),
@@ -618,14 +692,18 @@ void main() {
   ) async {
     await _pumpApp(tester);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Akses kursi roda'));
+    await tester.tap(find.text('Pilih fasilitas yang dibutuhkan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Akses kursi roda'));
+    await tester.tap(find.text('Simpan pilihan'));
     await tester.pumpAndSettle();
     expect(find.text('Menampilkan 3 dari 6 lowongan'), findsOneWidget);
 
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Hapus filter'),
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Hapus filter'));
     await tester.pumpAndSettle();
     expect(find.text('Menampilkan 6 dari 6 lowongan'), findsOneWidget);
@@ -657,11 +735,13 @@ void main() {
       find.byType(TextFormField).at(2),
       'Saya tertarik dengan posisi ini dan memiliki keterampilan yang sesuai.',
     );
-    await tester.tap(find.text('Simpan draf di perangkat'));
+    await tester.tap(find.text('Ajukan lamaran'));
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Draf lamaran disimpan di perangkat ini.'),
+      find.text(
+        'Lamaran disimpan di perangkat ini. Perusahaan belum menerima lamaran.',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.byIcon(Icons.arrow_back));
@@ -675,7 +755,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Customer Service Online'), findsOneWidget);
     expect(
-      find.text('Status: draf disimpan di perangkat ini; belum terkirim'),
+      find.text(
+        'Status: tersimpan di perangkat ini; belum diterima perusahaan',
+      ),
       findsOneWidget,
     );
 
@@ -702,16 +784,27 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-
     expect(find.text('Profil kebutuhan saya'), findsOneWidget);
-    expect(find.byType(FilterChip), findsWidgets);
-
-    // Pilih kebutuhan
-    await tester.tap(find.widgetWithText(FilterChip, 'Netra atau low vision'));
+    await tester.tap(find.text('Jenis kebutuhan').first);
     await tester.pumpAndSettle();
 
-    // Verifikasi filter sudah dipilih (chip berubah status)
-    final chip = find.widgetWithText(FilterChip, 'Netra atau low vision');
-    expect(chip, findsOneWidget);
+    expect(find.text('Pilih jenis kebutuhan'), findsOneWidget);
+    await tester.tap(
+      find.widgetWithText(CheckboxListTile, 'Netra atau low vision'),
+    );
+    await tester.tap(find.text('Simpan pilihan'));
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList('userData.profileDisabilities'), ['visual']);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Cari Kerja'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Pencarian otomatis mengikuti'), findsOneWidget);
   });
 }

@@ -14,6 +14,7 @@ import '../state/user_data_controller.dart';
 import '../utils/job_filter.dart';
 import '../widgets/job_card.dart';
 import '../widgets/message_view.dart';
+import '../widgets/multi_select_dialog.dart';
 import 'job_detail_page.dart';
 import 'saved_search_alerts_page.dart';
 
@@ -44,6 +45,31 @@ class _JobSearchPageState extends State<JobSearchPage> {
   bool _speechInitialized = false;
   bool _speechAvailable = false;
   bool _isListening = false;
+  Set<Facility> _profileFacilitiesSnapshot = <Facility>{};
+  Set<DisabilityType> _profileDisabilitiesSnapshot = <DisabilityType>{};
+  bool _profileSnapshotInitialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final userData = context.read<UserDataController>();
+    final profileChanged =
+        !_profileSnapshotInitialized ||
+        !_sameSet(_profileFacilitiesSnapshot, userData.profileFacilities) ||
+        !_sameSet(_profileDisabilitiesSnapshot, userData.profileDisabilities);
+    if (!profileChanged) return;
+
+    _profileSnapshotInitialized = true;
+    _profileFacilitiesSnapshot = Set.of(userData.profileFacilities);
+    _profileDisabilitiesSnapshot = Set.of(userData.profileDisabilities);
+    _selectedFacilities
+      ..clear()
+      ..addAll(userData.profileFacilities);
+    _selectedDisabilities
+      ..clear()
+      ..addAll(userData.profileDisabilities);
+    _onlyProfileMatch = userData.hasAccessibilityProfile;
+  }
 
   @override
   void dispose() {
@@ -157,6 +183,23 @@ class _JobSearchPageState extends State<JobSearchPage> {
 
   void _openDetail(Job job) {
     Navigator.of(context).push(JobDetailPage.route(job));
+  }
+
+  Future<void> _selectFacilities(Set<Facility> currentSelection) async {
+    final selected = await showMultiSelectDialog<Facility>(
+      context: context,
+      title: 'Pilih fasilitas yang diperlukan',
+      options: Facility.values,
+      selected: currentSelection,
+      labelFor: (facility) => facility.label,
+      iconFor: (facility) => facility.icon,
+    );
+    if (!mounted || selected == null) return;
+    setState(() {
+      _selectedFacilities
+        ..clear()
+        ..addAll(selected);
+    });
   }
 
   Future<void> _openAdvancedFilters(
@@ -449,37 +492,20 @@ class _JobSearchPageState extends State<JobSearchPage> {
             style: theme.textTheme.titleMedium,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          'Pilih semua fasilitas yang Anda perlukan. Lowongan harus memiliki seluruh pilihan ini.',
-          style: theme.textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final facility in Facility.values)
-              FilterChip(
-                avatar: Icon(facility.icon, size: 18),
-                label: Text(facility.label),
-                selected: _selectedFacilities.contains(facility),
-                onSelected: (selected) {
-                  setState(() {
-                    if (selected) {
-                      _selectedFacilities.add(facility);
-                    } else {
-                      _selectedFacilities.remove(facility);
-                    }
-                  });
-                },
-              ),
-          ],
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => _selectFacilities(_selectedFacilities),
+          icon: const Icon(Icons.accessibility_new),
+          label: Text(
+            _selectedFacilities.isEmpty
+                ? 'Pilih fasilitas yang dibutuhkan'
+                : 'Fasilitas dipilih (${_selectedFacilities.length})',
+          ),
         ),
         const SizedBox(height: 12),
         if (hasProfile)
           Text(
-            'Profil kebutuhan Anda tersimpan. Gunakan “Filter lengkap” untuk menampilkan lowongan yang memenuhi seluruh profil.',
+            'Pencarian otomatis mengikuti ${_selectedDisabilities.length} jenis kebutuhan dan ${_selectedFacilities.length} fasilitas dari profil Anda. Lowongan tanpa kecocokan yang tercatat tidak ditampilkan.',
             style: theme.textTheme.bodySmall,
           )
         else
@@ -852,42 +878,63 @@ class _AdvancedFilterSheetState extends State<_AdvancedFilterSheet> {
               _FilterGroup(
                 title: 'Jenis disabilitas yang didukung',
                 children: [
-                  for (final disability in DisabilityType.values)
-                    FilterChip(
-                      avatar: Icon(disability.icon, size: 18),
-                      label: Text(disability.label),
-                      selected: _disabilities.contains(disability),
-                      onSelected: (selected) {
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final selected =
+                          await showMultiSelectDialog<DisabilityType>(
+                            context: context,
+                            title: 'Pilih jenis disabilitas',
+                            options: DisabilityType.values,
+                            selected: _disabilities,
+                            labelFor: (disability) => disability.label,
+                            iconFor: (disability) => disability.icon,
+                          );
+                      if (selected != null && mounted) {
                         setState(() {
-                          if (selected) {
-                            _disabilities.add(disability);
-                          } else {
-                            _disabilities.remove(disability);
-                          }
+                          _disabilities
+                            ..clear()
+                            ..addAll(selected);
                         });
-                      },
+                      }
+                    },
+                    icon: const Icon(Icons.accessibility_new),
+                    label: Text(
+                      _disabilities.isEmpty
+                          ? 'Pilih kebutuhan'
+                          : 'Dipilih: ${_disabilities.map((item) => item.label).join(', ')}',
                     ),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
               _FilterGroup(
                 title: 'Fasilitas',
                 children: [
-                  for (final facility in Facility.values)
-                    FilterChip(
-                      avatar: Icon(facility.icon, size: 18),
-                      label: Text(facility.label),
-                      selected: _facilities.contains(facility),
-                      onSelected: (selected) {
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final selected = await showMultiSelectDialog<Facility>(
+                        context: context,
+                        title: 'Pilih fasilitas yang diperlukan',
+                        options: Facility.values,
+                        selected: _facilities,
+                        labelFor: (facility) => facility.label,
+                        iconFor: (facility) => facility.icon,
+                      );
+                      if (selected != null && mounted) {
                         setState(() {
-                          if (selected) {
-                            _facilities.add(facility);
-                          } else {
-                            _facilities.remove(facility);
-                          }
+                          _facilities
+                            ..clear()
+                            ..addAll(selected);
                         });
-                      },
+                      }
+                    },
+                    icon: const Icon(Icons.domain),
+                    label: Text(
+                      _facilities.isEmpty
+                          ? 'Pilih fasilitas'
+                          : 'Dipilih: ${_facilities.map((item) => item.label).join(', ')}',
                     ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -1010,3 +1057,6 @@ class _FilterGroup extends StatelessWidget {
     );
   }
 }
+
+bool _sameSet<T>(Set<T> first, Set<T> second) =>
+    first.length == second.length && first.containsAll(second);

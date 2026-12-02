@@ -5,6 +5,7 @@ import '../models/disability.dart';
 import '../models/facility.dart';
 import '../state/accessibility_controller.dart';
 import '../state/user_data_controller.dart';
+import '../widgets/multi_select_dialog.dart';
 
 /// Pengaturan tampilan dan profil kebutuhan aksesibilitas pengguna.
 class AccessibilitySettingsPage extends StatelessWidget {
@@ -37,59 +38,69 @@ class AccessibilitySettingsPage extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
-              Text('Jenis kebutuhan', style: theme.textTheme.titleSmall),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final need in DisabilityType.values)
-                    FilterChip(
-                      avatar: Icon(need.icon, size: 18),
-                      label: Text(need.label),
-                      selected: userData.profileDisabilities.contains(need),
-                      onSelected: (selected) {
-                        final next = {...userData.profileDisabilities};
-                        if (selected) {
-                          next.add(need);
-                        } else {
-                          next.remove(need);
-                        }
-                        context
-                            .read<UserDataController>()
-                            .updateAccessibilityProfile(disabilities: next);
-                      },
-                    ),
-                ],
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.accessibility_new),
+                  title: const Text('Jenis kebutuhan'),
+                  subtitle: Text(
+                    userData.profileDisabilities.isEmpty
+                        ? 'Belum dipilih'
+                        : userData.profileDisabilities
+                              .map((need) => need.label)
+                              .join(', '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: const Icon(Icons.arrow_drop_down),
+                  onTap: () async {
+                    final selected =
+                        await showMultiSelectDialog<DisabilityType>(
+                          context: context,
+                          title: 'Pilih jenis kebutuhan',
+                          options: DisabilityType.values,
+                          selected: userData.profileDisabilities,
+                          labelFor: (need) => need.label,
+                          iconFor: (need) => need.icon,
+                        );
+                    if (selected != null && context.mounted) {
+                      await context
+                          .read<UserDataController>()
+                          .updateAccessibilityProfile(disabilities: selected);
+                    }
+                  },
+                ),
               ),
               const SizedBox(height: 16),
-              Text(
-                'Fasilitas yang saya perlukan',
-                style: theme.textTheme.titleSmall,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final facility in Facility.values)
-                    FilterChip(
-                      avatar: Icon(facility.icon, size: 18),
-                      label: Text(facility.label),
-                      selected: userData.profileFacilities.contains(facility),
-                      onSelected: (selected) {
-                        final next = {...userData.profileFacilities};
-                        if (selected) {
-                          next.add(facility);
-                        } else {
-                          next.remove(facility);
-                        }
-                        context
-                            .read<UserDataController>()
-                            .updateAccessibilityProfile(facilities: next);
-                      },
-                    ),
-                ],
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.add_location_alt_outlined),
+                  title: const Text('Fasilitas yang saya perlukan'),
+                  subtitle: Text(
+                    userData.profileFacilities.isEmpty
+                        ? 'Belum dipilih'
+                        : userData.profileFacilities
+                              .map((facility) => facility.label)
+                              .join(', '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: const Icon(Icons.arrow_drop_down),
+                  onTap: () async {
+                    final selected = await showMultiSelectDialog<Facility>(
+                      context: context,
+                      title: 'Pilih fasilitas yang diperlukan',
+                      options: Facility.values,
+                      selected: userData.profileFacilities,
+                      labelFor: (facility) => facility.label,
+                      iconFor: (facility) => facility.icon,
+                    );
+                    if (selected != null && context.mounted) {
+                      await context
+                          .read<UserDataController>()
+                          .updateAccessibilityProfile(facilities: selected);
+                    }
+                  },
+                ),
               ),
               const SizedBox(height: 12),
               Text(
