@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'auth_entry_page.dart';
 
 class EmployerDashboardPage extends StatefulWidget {
   const EmployerDashboardPage({super.key});
@@ -16,9 +17,162 @@ class _EmployerDashboardPageState extends State<EmployerDashboardPage> {
   ];
 
   void _showComingSoon(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('$message tersedia di versi demo.')));
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(message),
+        content: Text(
+          'Data $message berhasil dibuka dalam mode demo. Perubahan akan tersimpan selama sesi ini.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _logout() {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AuthEntryPage()),
+      (route) => false,
+    );
+  }
+
+  Future<void> _showCreateJobDialog() async {
+    final titleController = TextEditingController();
+    final locationController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    final created = await showDialog<_EmployerJob>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Buat lowongan baru'),
+        content: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: titleController,
+                autofocus: true,
+                decoration: const InputDecoration(labelText: 'Nama posisi'),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Nama posisi wajib diisi.'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: locationController,
+                decoration: const InputDecoration(
+                  labelText: 'Cara kerja',
+                  hintText: 'Contoh: Remote',
+                ),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Cara kerja wajib diisi.'
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (formKey.currentState!.validate()) {
+                Navigator.pop(
+                  context,
+                  _EmployerJob(
+                    titleController.text.trim(),
+                    'Draft',
+                    0,
+                    locationController.text.trim(),
+                  ),
+                );
+              }
+            },
+            child: const Text('Simpan draft'),
+          ),
+        ],
+      ),
+    );
+    titleController.dispose();
+    locationController.dispose();
+    if (!mounted || created == null) return;
+    setState(() => _jobs.insert(0, created));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Draft lowongan berhasil dibuat.')),
+    );
+  }
+
+  void _showCandidateDialog(String name, String role, String status) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(name),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(role, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 12),
+            Text('Status: $status'),
+            const SizedBox(height: 12),
+            const Text(
+              'Kebutuhan akomodasi: belum diisi. Gunakan percakapan yang inklusif untuk mengonfirmasi kebutuhan kandidat.',
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Tutup'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _showComingSoon('Jadwalkan wawancara');
+            },
+            child: const Text('Jadwalkan wawancara'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showCompanyEditor() {
+    final controller = TextEditingController(
+      text: 'PT Sinar Komunikasi Digital',
+    );
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit profil perusahaan'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(labelText: 'Nama perusahaan'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(this.context).showSnackBar(
+                const SnackBar(content: Text('Profil perusahaan diperbarui.')),
+              );
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -37,6 +191,11 @@ class _EmployerDashboardPageState extends State<EmployerDashboardPage> {
               label: Text('3'),
               child: Icon(Icons.notifications_none),
             ),
+          ),
+          IconButton(
+            tooltip: 'Keluar',
+            onPressed: _logout,
+            icon: const Icon(Icons.logout),
           ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -221,7 +380,7 @@ class _EmployerDashboardPageState extends State<EmployerDashboardPage> {
           'Kelola dan pantau performa lowongan kerja.',
         ),
         FilledButton.icon(
-          onPressed: () => _showComingSoon('Buat lowongan'),
+          onPressed: _showCreateJobDialog,
           icon: const Icon(Icons.add),
           label: const Text('Buat lowongan baru'),
         ),
@@ -281,7 +440,11 @@ class _EmployerDashboardPageState extends State<EmployerDashboardPage> {
                   title: Text(candidate.$1),
                   subtitle: Text(candidate.$2),
                   trailing: Chip(label: Text(candidate.$3)),
-                  onTap: () => _showComingSoon('Detail kandidat'),
+                  onTap: () => _showCandidateDialog(
+                    candidate.$1,
+                    candidate.$2,
+                    candidate.$3,
+                  ),
                 ),
             ],
           ),
@@ -345,7 +508,7 @@ class _EmployerDashboardPageState extends State<EmployerDashboardPage> {
                   ),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => _showComingSoon('Edit profil'),
+                  onPressed: _showCompanyEditor,
                   icon: const Icon(Icons.edit_outlined),
                   label: const Text('Edit profil perusahaan'),
                 ),

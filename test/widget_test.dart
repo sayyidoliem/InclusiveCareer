@@ -50,6 +50,8 @@ Future<void> _pumpApp(
     ),
   );
   await tester.pumpAndSettle();
+  await tester.tap(find.text('Pencari kerja'));
+  await tester.pumpAndSettle();
 }
 
 Future<void> _scrollToEnd(WidgetTester tester, String listKey) async {
@@ -66,10 +68,7 @@ Future<void> _scrollToEnd(WidgetTester tester, String listKey) async {
 
 /// Menggulir target ke area tengah layar agar tidak tertutup bottom bar.
 Future<void> _tapAboveBottomBar(WidgetTester tester, Finder target) async {
-  Scrollable.ensureVisible(
-    tester.element(target),
-    alignment: 0.3,
-  );
+  Scrollable.ensureVisible(tester.element(target), alignment: 0.3);
   await tester.pumpAndSettle();
   await tester.tap(target);
 }
@@ -606,8 +605,10 @@ void main() {
     );
 
     expect(find.text('Peta lokasi kerja'), findsOneWidget);
-    expect(find.textContaining('Peta hanya menunjukkan area perkiraan'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Peta hanya menunjukkan area perkiraan'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('titik awal perjalanan dapat diisi dan disimpan', (tester) async {

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
-import 'screens/home_shell.dart';
+import 'screens/auth_entry_page.dart';
 import 'state/accessibility_controller.dart';
 import 'theme/app_theme.dart';
 
@@ -24,7 +24,7 @@ class InclusiveCareerApp extends StatelessWidget {
         factor: settings.textScale,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: const HomeShell(),
+      home: const AuthEntryPage(),
     );
   }
 }
