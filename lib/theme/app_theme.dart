@@ -2,20 +2,42 @@ import 'package:flutter/material.dart';
 
 import '../state/accessibility_controller.dart';
 
-const _brandColor = Color(0xFF0B5C8A);
+/// Palet warna resmi InclusiveCareer.
+abstract final class AppColors {
+  static const inclusiveBlue = Color(0xFF0E76A8);
+  static const supportBlue = Color(0xFF008DDF);
+  static const careerGreen = Color(0xFF34A853);
+  static const empowerOrange = Color(0xFFF57C00);
+  static const classicDark = Color(0xFF2C3E50);
+  static const cleanWhite = Color(0xFFFFFFFF);
+}
 
 /// Membangun tema Material sesuai pengaturan aksesibilitas pengguna.
 ThemeData buildAppTheme(AccessibilitySettings settings) {
   final brightness = settings.darkMode ? Brightness.dark : Brightness.light;
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: _brandColor,
+  final baseScheme = ColorScheme.fromSeed(
+    seedColor: AppColors.inclusiveBlue,
     brightness: brightness,
     contrastLevel: settings.highContrast ? 1.0 : 0.0,
   );
+  final colorScheme = settings.darkMode
+      ? baseScheme.copyWith(
+          primary: AppColors.supportBlue,
+          secondary: AppColors.careerGreen,
+          tertiary: AppColors.empowerOrange,
+        )
+      : baseScheme.copyWith(
+          primary: AppColors.inclusiveBlue,
+          secondary: AppColors.supportBlue,
+          tertiary: AppColors.empowerOrange,
+          surface: AppColors.cleanWhite,
+          onSurface: AppColors.classicDark,
+        );
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
     brightness: brightness,
+    scaffoldBackgroundColor: settings.darkMode ? null : AppColors.cleanWhite,
   );
 
   return base.copyWith(
