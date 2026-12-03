@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'accessibility_settings_page.dart';
 import 'applications_page.dart';
 import 'job_search_page.dart';
+import 'profile_page.dart';
 import 'saved_jobs_page.dart';
 
 /// Kerangka utama aplikasi. Memakai NavigationBar di layar sempit
@@ -34,6 +35,11 @@ class _HomeShellState extends State<HomeShell> {
       selectedIcon: Icons.assignment,
     ),
     _Destination(
+      label: 'Profil',
+      icon: Icons.person_outline,
+      selectedIcon: Icons.person,
+    ),
+    _Destination(
       label: 'Pengaturan',
       icon: Icons.tune,
       selectedIcon: Icons.tune,
@@ -44,6 +50,7 @@ class _HomeShellState extends State<HomeShell> {
     JobSearchPage(),
     SavedJobsPage(),
     ApplicationsPage(),
+    ProfilePage(),
     AccessibilitySettingsPage(),
   ];
 

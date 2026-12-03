@@ -31,7 +31,40 @@ class _ApplyPageState extends State<ApplyPage> {
       TextEditingController();
   PlatformFile? _selectedCv;
   int? _selectedCvSize;
+  String? _defaultCvFileName;
+  String? _defaultCvStorageReference;
+  bool _initializedFromProfile = false;
   bool _isSubmitting = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initializedFromProfile) return;
+    _initializedFromProfile = true;
+    final profile = context.read<UserDataController>().userProfile;
+    if (_nameController.text.isEmpty && profile.fullName.isNotEmpty) {
+      _nameController.text = profile.fullName;
+    }
+    if (_emailController.text.isEmpty && profile.email.isNotEmpty) {
+      _emailController.text = profile.email;
+    }
+    if (_messageController.text.isEmpty) {
+      final parts = <String>[
+        if (profile.summary.isNotEmpty) profile.summary,
+        if (profile.experience.isNotEmpty) profile.experience,
+        if (profile.skills.isNotEmpty)
+          'Keahlian: ${profile.skills.join(', ')}',
+        if (profile.phone.isNotEmpty) 'Telepon: ${profile.phone}',
+      ];
+      if (parts.isNotEmpty) {
+        _messageController.text = parts.join('\n\n');
+      }
+    }
+    if (profile.hasDefaultCv) {
+      _defaultCvFileName = profile.defaultCvFileName;
+      _defaultCvStorageReference = profile.defaultCvStorageReference;
+    }
+  }
 
   @override
   void dispose() {
@@ -66,8 +99,8 @@ class _ApplyPageState extends State<ApplyPage> {
         email: _emailController.text.trim(),
         message: _messageController.text.trim(),
         accommodationNeeds: accommodation.isEmpty ? null : accommodation,
-        cvFileName: cv?.name,
-        cvStorageReference: cvStorageReference,
+        cvFileName: cv?.name ?? _defaultCvFileName,
+        cvStorageReference: cvStorageReference ?? _defaultCvStorageReference,
         submittedAt: DateTime.now(),
       );
       final saved = await userDataController.addApplication(application);
@@ -258,11 +291,29 @@ class _ApplyPageState extends State<ApplyPage> {
                   onPressed: _isSubmitting ? null : _pickCv,
                   icon: const Icon(Icons.upload_file),
                   label: Text(
-                    _selectedCv == null
+                    _selectedCv == null && _defaultCvFileName == null
                         ? 'Unggah CV opsional (PDF/DOC/DOCX)'
                         : 'Ganti CV',
                   ),
                 ),
+                if (_selectedCv == null && _defaultCvFileName != null) ...[
+                  const SizedBox(height: 8),
+                  ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(_defaultCvFileName!),
+                    subtitle: const Text('CV default dari Profil Saya'),
+                    trailing: IconButton(
+                      tooltip: 'Hapus CV default untuk lamaran ini',
+                      onPressed: _isSubmitting
+                          ? null
+                          : () => setState(() {
+                              _defaultCvFileName = null;
+                              _defaultCvStorageReference = null;
+                            }),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                ],
                 if (_selectedCv != null) ...[
                   const SizedBox(height: 8),
                   ListTile(

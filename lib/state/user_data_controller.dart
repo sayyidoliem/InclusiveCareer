@@ -10,6 +10,7 @@ import '../models/facility.dart';
 import '../models/job_application.dart';
 import '../models/location_report.dart';
 import '../models/saved_job_search.dart';
+import '../models/user_profile.dart';
 
 /// Menyimpan preferensi personal, lowongan, lamaran, dan survei di perangkat.
 /// Data lokal ini dapat diganti repository tersinkronisasi ketika backend tersedia.
@@ -37,7 +38,8 @@ class UserDataController extends ChangeNotifier {
       _locationReports = _decodeLocationReports(
         prefs.getStringList(_locationReportsKey) ?? const <String>[],
       ),
-      _travelOrigin = prefs.getString(_travelOriginKey) ?? '';
+      _travelOrigin = prefs.getString(_travelOriginKey) ?? '',
+      _userProfile = _decodeUserProfile(prefs.getString(_userProfileKey));
 
   static const _savedJobIdsKey = 'userData.savedJobIds';
   static const _applicationsKey = 'userData.applications';
@@ -47,6 +49,7 @@ class UserDataController extends ChangeNotifier {
   static const _savedJobSearchKey = 'userData.savedJobSearch';
   static const _locationReportsKey = 'userData.locationReports';
   static const _travelOriginKey = 'userData.travelOrigin';
+  static const _userProfileKey = 'userData.userProfile';
 
   final SharedPreferences _prefs;
   final List<String> _savedJobIds;
@@ -57,6 +60,7 @@ class UserDataController extends ChangeNotifier {
   final List<LocationReport> _locationReports;
   SavedJobSearch? _savedJobSearch;
   String _travelOrigin;
+  UserProfile _userProfile;
 
   List<String> get savedJobIds => List.unmodifiable(_savedJobIds);
 
@@ -75,6 +79,8 @@ class UserDataController extends ChangeNotifier {
   SavedJobSearch? get savedJobSearch => _savedJobSearch;
 
   String get travelOrigin => _travelOrigin;
+
+  UserProfile get userProfile => _userProfile;
 
   bool get hasAccessibilityProfile =>
       _profileDisabilities.isNotEmpty || _profileFacilities.isNotEmpty;
@@ -261,6 +267,22 @@ class UserDataController extends ChangeNotifier {
       return SavedJobSearch.fromJson(json);
     } catch (_) {
       return null;
+    }
+  }
+
+  Future<void> updateUserProfile(UserProfile profile) async {
+    _userProfile = profile;
+    notifyListeners();
+    await _prefs.setString(_userProfileKey, jsonEncode(profile.toJson()));
+  }
+
+  static UserProfile _decodeUserProfile(String? raw) {
+    if (raw == null || raw.isEmpty) return const UserProfile();
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      return UserProfile.fromJson(json);
+    } catch (_) {
+      return const UserProfile();
     }
   }
 }
