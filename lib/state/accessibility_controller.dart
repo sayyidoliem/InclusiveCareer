@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Mode pengaturan umpan balik aksesibilitas (haptic & text-to-speech).
+enum AccessibilityFeedbackMode {
+  auto,
+  manual,
+}
+
 /// Pengaturan tampilan untuk kebutuhan aksesibilitas pengguna.
 @immutable
 class AccessibilitySettings {
@@ -11,11 +17,18 @@ class AccessibilitySettings {
     this.reduceMotion = false,
     this.darkMode = false,
     this.simpleLanguage = false,
+    this.feedbackMode = AccessibilityFeedbackMode.auto,
+    this.manualHapticEnabled = true,
+    this.manualTtsEnabled = false,
+    this.ttsSpeechRate = defaultTtsSpeechRate,
   });
 
   static const double defaultTextScale = 1.0;
   static const double minTextScale = 0.9;
   static const double maxTextScale = 2.0;
+  static const double defaultTtsSpeechRate = 0.5;
+  static const double minTtsSpeechRate = 0.25;
+  static const double maxTtsSpeechRate = 1.0;
 
   final double textScale;
   final bool highContrast;
@@ -23,6 +36,10 @@ class AccessibilitySettings {
   final bool reduceMotion;
   final bool darkMode;
   final bool simpleLanguage;
+  final AccessibilityFeedbackMode feedbackMode;
+  final bool manualHapticEnabled;
+  final bool manualTtsEnabled;
+  final double ttsSpeechRate;
 
   AccessibilitySettings copyWith({
     double? textScale,
@@ -31,6 +48,10 @@ class AccessibilitySettings {
     bool? reduceMotion,
     bool? darkMode,
     bool? simpleLanguage,
+    AccessibilityFeedbackMode? feedbackMode,
+    bool? manualHapticEnabled,
+    bool? manualTtsEnabled,
+    double? ttsSpeechRate,
   }) {
     return AccessibilitySettings(
       textScale: textScale ?? this.textScale,
@@ -39,6 +60,10 @@ class AccessibilitySettings {
       reduceMotion: reduceMotion ?? this.reduceMotion,
       darkMode: darkMode ?? this.darkMode,
       simpleLanguage: simpleLanguage ?? this.simpleLanguage,
+      feedbackMode: feedbackMode ?? this.feedbackMode,
+      manualHapticEnabled: manualHapticEnabled ?? this.manualHapticEnabled,
+      manualTtsEnabled: manualTtsEnabled ?? this.manualTtsEnabled,
+      ttsSpeechRate: ttsSpeechRate ?? this.ttsSpeechRate,
     );
   }
 }
@@ -55,6 +80,10 @@ class AccessibilityController extends ChangeNotifier {
   static const _reduceMotionKey = 'accessibility.reduceMotion';
   static const _darkModeKey = 'accessibility.darkMode';
   static const _simpleLanguageKey = 'accessibility.simpleLanguage';
+  static const _feedbackModeKey = 'accessibility.feedbackMode';
+  static const _manualHapticKey = 'accessibility.manualHapticEnabled';
+  static const _manualTtsKey = 'accessibility.manualTtsEnabled';
+  static const _ttsSpeechRateKey = 'accessibility.ttsSpeechRate';
 
   final SharedPreferences _prefs;
   AccessibilitySettings _settings;
@@ -86,6 +115,25 @@ class AccessibilityController extends ChangeNotifier {
   Future<void> setSimpleLanguage(bool value) =>
       _update(_settings.copyWith(simpleLanguage: value));
 
+  Future<void> setFeedbackMode(AccessibilityFeedbackMode mode) =>
+      _update(_settings.copyWith(feedbackMode: mode));
+
+  Future<void> setManualHapticEnabled(bool value) =>
+      _update(_settings.copyWith(manualHapticEnabled: value));
+
+  Future<void> setManualTtsEnabled(bool value) =>
+      _update(_settings.copyWith(manualTtsEnabled: value));
+
+  Future<void> setTtsSpeechRate(double value) {
+    final clamped = value
+        .clamp(
+          AccessibilitySettings.minTtsSpeechRate,
+          AccessibilitySettings.maxTtsSpeechRate,
+        )
+        .toDouble();
+    return _update(_settings.copyWith(ttsSpeechRate: clamped));
+  }
+
   Future<void> resetToDefaults() => _update(const AccessibilitySettings());
 
   Future<void> _update(AccessibilitySettings next) async {
@@ -98,12 +146,22 @@ class AccessibilityController extends ChangeNotifier {
       _prefs.setBool(_reduceMotionKey, next.reduceMotion),
       _prefs.setBool(_darkModeKey, next.darkMode),
       _prefs.setBool(_simpleLanguageKey, next.simpleLanguage),
+      _prefs.setString(_feedbackModeKey, next.feedbackMode.name),
+      _prefs.setBool(_manualHapticKey, next.manualHapticEnabled),
+      _prefs.setBool(_manualTtsKey, next.manualTtsEnabled),
+      _prefs.setDouble(_ttsSpeechRateKey, next.ttsSpeechRate),
     ]);
   }
 
   static AccessibilitySettings _readSettings(SharedPreferences prefs) {
     final storedScale =
         prefs.getDouble(_textScaleKey) ?? AccessibilitySettings.defaultTextScale;
+    final storedMode = prefs.getString(_feedbackModeKey);
+    final feedbackMode = storedMode == AccessibilityFeedbackMode.manual.name
+        ? AccessibilityFeedbackMode.manual
+        : AccessibilityFeedbackMode.auto;
+    final storedSpeechRate = prefs.getDouble(_ttsSpeechRateKey) ??
+        AccessibilitySettings.defaultTtsSpeechRate;
     return AccessibilitySettings(
       textScale: storedScale
           .clamp(
@@ -116,6 +174,15 @@ class AccessibilityController extends ChangeNotifier {
       reduceMotion: prefs.getBool(_reduceMotionKey) ?? false,
       darkMode: prefs.getBool(_darkModeKey) ?? false,
       simpleLanguage: prefs.getBool(_simpleLanguageKey) ?? false,
+      feedbackMode: feedbackMode,
+      manualHapticEnabled: prefs.getBool(_manualHapticKey) ?? true,
+      manualTtsEnabled: prefs.getBool(_manualTtsKey) ?? false,
+      ttsSpeechRate: storedSpeechRate
+          .clamp(
+            AccessibilitySettings.minTtsSpeechRate,
+            AccessibilitySettings.maxTtsSpeechRate,
+          )
+          .toDouble(),
     );
   }
 }

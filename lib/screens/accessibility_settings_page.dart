@@ -5,6 +5,7 @@ import '../models/disability.dart';
 import '../models/facility.dart';
 import '../state/accessibility_controller.dart';
 import '../state/user_data_controller.dart';
+import '../utils/accessibility_feedback.dart';
 import '../widgets/multi_select_dialog.dart';
 
 /// Pengaturan tampilan dan profil kebutuhan aksesibilitas pengguna.
@@ -191,6 +192,149 @@ class AccessibilitySettingsPage extends StatelessWidget {
                 ),
                 value: settings.reduceMotion,
                 onChanged: displayController.setReduceMotion,
+              ),
+              const SizedBox(height: 28),
+              _SectionHeading('Umpan balik & bantuan suara'),
+              Text(
+                'Pilih mode otomatis untuk mengikuti pengaturan sistem HP, atau mode manual untuk mengatur getar dan pembaca suara sendiri.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 12),
+              SegmentedButton<AccessibilityFeedbackMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: AccessibilityFeedbackMode.auto,
+                    icon: Icon(Icons.phone_android),
+                    label: Text('Otomatis (Sistem HP)'),
+                  ),
+                  ButtonSegment(
+                    value: AccessibilityFeedbackMode.manual,
+                    icon: Icon(Icons.tune),
+                    label: Text('Manual'),
+                  ),
+                ],
+                selected: {settings.feedbackMode},
+                onSelectionChanged: (selected) {
+                  final mode = selected.first;
+                  displayController.setFeedbackMode(mode);
+                  AccessibilityFeedbackService.instance.triggerHaptic(context);
+                },
+              ),
+              const SizedBox(height: 12),
+              if (settings.feedbackMode == AccessibilityFeedbackMode.auto) ...[
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Mengikuti sistem HP',
+                                style: theme.textTheme.titleMedium,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '• Getar (Haptic): mengikuti pengaturan getar sentuhan di HP Anda.\n'
+                          '• Text-to-Speech: aktif otomatis saat TalkBack / pembaca layar sistem menyala (${(MediaQuery.maybeAccessibleNavigationOf(context) ?? false) ? "Saat ini aktif" : "Saat ini tidak aktif"}).',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ] else ...[
+                SwitchListTile(
+                  title: const Text('Umpan balik getar (Haptic)'),
+                  subtitle: const Text(
+                    'Memberikan getaran ringan saat menekan tombol atau memilih kartu.',
+                  ),
+                  value: settings.manualHapticEnabled,
+                  onChanged: (value) {
+                    displayController.setManualHapticEnabled(value);
+                    if (value) {
+                      AccessibilityFeedbackService.instance.triggerHaptic(
+                        context,
+                        force: true,
+                      );
+                    }
+                  },
+                ),
+                SwitchListTile(
+                  title: const Text('Text-to-Speech (Pembaca suara)'),
+                  subtitle: const Text(
+                    'Membacakan informasi lowongan dan tombol secara otomatis.',
+                  ),
+                  value: settings.manualTtsEnabled,
+                  onChanged: (value) {
+                    displayController.setManualTtsEnabled(value);
+                    if (value) {
+                      AccessibilityFeedbackService.instance.speak(
+                        context,
+                        'Pembaca suara diaktifkan.',
+                        force: true,
+                      );
+                    } else {
+                      AccessibilityFeedbackService.instance.stopSpeaking();
+                    }
+                  },
+                ),
+                if (settings.manualTtsEnabled) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Kecepatan bicara: ${(settings.ttsSpeechRate * 100).round()}%',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Slider(
+                    value: settings.ttsSpeechRate,
+                    min: AccessibilitySettings.minTtsSpeechRate,
+                    max: AccessibilitySettings.maxTtsSpeechRate,
+                    divisions: 6,
+                    label: '${(settings.ttsSpeechRate * 100).round()}%',
+                    semanticFormatterCallback: (value) =>
+                        '${(value * 100).round()} persen',
+                    onChanged: displayController.setTtsSpeechRate,
+                  ),
+                ],
+              ],
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      AccessibilityFeedbackService.instance.triggerHaptic(
+                        context,
+                        type: HapticType.medium,
+                        force: true,
+                      );
+                    },
+                    icon: const Icon(Icons.vibration),
+                    label: const Text('Uji Getar'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      AccessibilityFeedbackService.instance.speak(
+                        context,
+                        'Ini adalah contoh suara pembaca layar Inclusive Career.',
+                        force: true,
+                      );
+                    },
+                    icon: const Icon(Icons.volume_up),
+                    label: const Text('Uji Suara'),
+                  ),
+                ],
               ),
               const SizedBox(height: 20),
               OutlinedButton(

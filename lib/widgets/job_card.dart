@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/company.dart';
 import '../models/job.dart';
 import '../state/user_data_controller.dart';
+import '../utils/accessibility_feedback.dart';
 import '../utils/job_compatibility.dart';
 
 /// Ringkasan lowongan. Ketuk kartu untuk membuka detail.
@@ -28,7 +29,14 @@ class JobCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          AccessibilityFeedbackService.instance.triggerHaptic(context);
+          AccessibilityFeedbackService.instance.speak(
+            context,
+            '${job.title} di ${job.company}',
+          );
+          onTap();
+        },
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
           child: Column(

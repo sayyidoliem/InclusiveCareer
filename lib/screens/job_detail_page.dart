@@ -6,6 +6,7 @@ import '../models/company.dart';
 import '../models/job.dart';
 import '../state/accessibility_controller.dart';
 import '../state/user_data_controller.dart';
+import '../utils/accessibility_feedback.dart';
 import '../utils/job_compatibility.dart';
 import 'apply_page.dart';
 import 'company_reviews_page.dart';
@@ -39,7 +40,26 @@ class JobDetailPage extends StatelessWidget {
     final companyProfile = job.companyProfile;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Lowongan')),
+      appBar: AppBar(
+        title: const Text('Detail Lowongan'),
+        actions: [
+          IconButton(
+            tooltip: 'Bacakan lowongan (Text-to-Speech)',
+            icon: const Icon(Icons.volume_up),
+            onPressed: () {
+              AccessibilityFeedbackService.instance.triggerHaptic(context);
+              AccessibilityFeedbackService.instance.speak(
+                context,
+                '${job.title} di ${job.company}. '
+                'Lokasi ${job.location}. '
+                'Gaji ${job.salaryText}. '
+                '${job.description}',
+                force: true,
+              );
+            },
+          ),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
