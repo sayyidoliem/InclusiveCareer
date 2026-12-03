@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -9,6 +7,7 @@ import '../models/location_access.dart';
 import '../models/location_report.dart';
 import '../state/user_data_controller.dart';
 import '../utils/location_photo_view.dart';
+import '../widgets/job_location_map.dart';
 import 'location_report_form_page.dart';
 
 /// Menampilkan alamat, rute, dan kondisi aksesibilitas tempat kerja.
@@ -122,7 +121,7 @@ class _LocationPageState extends State<LocationPage> {
                 const SizedBox(height: 12),
                 _AddressCard(job: job, access: access, onOpenMaps: _openMaps),
                 const SizedBox(height: 12),
-                _LocationMapCard(job: job),
+                JobLocationMap(job: job),
                 const SizedBox(height: 20),
                 _Section(
                   title: 'Pilihan menuju lokasi',
@@ -205,103 +204,6 @@ class _LocationPageState extends State<LocationPage> {
       ),
     );
   }
-}
-
-class _LocationMapCard extends StatelessWidget {
-  const _LocationMapCard({required this.job});
-
-  final Job job;
-
-  @override
-  Widget build(BuildContext context) {
-    final access = job.locationAccess;
-    final exactLocation =
-        access.latitude != null &&
-        access.longitude != null &&
-        access.latitude! >= -90 &&
-        access.latitude! <= 90 &&
-        access.longitude! >= -180 &&
-        access.longitude! <= 180;
-    final center = exactLocation
-        ? LatLng(access.latitude!, access.longitude!)
-        : _cityCenter(job.location) ?? const LatLng(-2.5, 118);
-    final zoom = exactLocation
-        ? 15.0
-        : (_cityCenter(job.location) == null ? 4.5 : 11.0);
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              'Peta lokasi kerja',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
-          SizedBox(
-            height: 260,
-            child: FlutterMap(
-              options: MapOptions(initialCenter: center, initialZoom: zoom),
-              children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'id.inclusivecareer.inclusive_career',
-                  maxNativeZoom: 19,
-                ),
-                if (exactLocation)
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: center,
-                        width: 48,
-                        height: 48,
-                        child: Icon(
-                          Icons.location_pin,
-                          color: Theme.of(context).colorScheme.error,
-                          size: 44,
-                          semanticLabel: 'Titik lokasi kerja',
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '© OpenStreetMap contributors',
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  exactLocation
-                      ? 'Titik peta berdasarkan koordinat lowongan. Status verifikasi akses lokasi ditampilkan terpisah.'
-                      : 'Peta hanya menunjukkan area perkiraan ${job.location}. Titik kantor yang tepat belum tersedia; jangan anggap pin atau area ini sebagai lokasi terverifikasi.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-LatLng? _cityCenter(String location) {
-  final value = location.toLowerCase();
-  if (value.contains('bandung')) return const LatLng(-6.9175, 107.6191);
-  if (value.contains('surabaya')) return const LatLng(-7.2575, 112.7521);
-  if (value.contains('yogyakarta')) return const LatLng(-7.7956, 110.3695);
-  if (value.contains('denpasar')) return const LatLng(-8.65, 115.2167);
-  return null;
 }
 
 class _LocalReportsSection extends StatelessWidget {

@@ -64,7 +64,22 @@ Future<void> _scrollToEnd(WidgetTester tester, String listKey) async {
   await tester.pumpAndSettle();
 }
 
+/// Menggulir target ke area tengah layar agar tidak tertutup bottom bar.
+Future<void> _tapAboveBottomBar(WidgetTester tester, Finder target) async {
+  Scrollable.ensureVisible(
+    tester.element(target),
+    alignment: 0.3,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+}
+
 void main() {
+  // google_fonts mencoba fetch font via HTTP saat runtime.
+  // Di environment test, semua HTTP request diblokir (status 400).
+  // Gunakan helper untuk nonaktifkan google_fonts dan pakai system font fallback.
+  setUpAll(() => disableGoogleFontsInTests());
+
   test('teks tebal aman untuk gaya teks tanpa bobot bawaan', () {
     final theme = buildAppTheme(const AccessibilitySettings(boldText: true));
 
@@ -554,19 +569,45 @@ void main() {
 
     await tester.scrollUntilVisible(
       find.text('Customer Service Online'),
-      300,
+      500,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('Customer Service Online'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Tahapan rekrutmen dan bentuk tes'),
-      300,
+      500,
       scrollable: find.byType(Scrollable).first,
     );
 
     expect(find.text('Tahapan rekrutmen dan bentuk tes'), findsOneWidget);
     expect(find.textContaining('Bentuk tes:'), findsOneWidget);
+  });
+
+  testWidgets('detail lowongan menampilkan peta lokasi kerja', (tester) async {
+    await _pumpApp(tester);
+
+    await tester.scrollUntilVisible(
+      find.text('Staf Pengarsipan Data'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Staf Pengarsipan Data'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Peta lokasi kerja'),
+      500,
+      scrollable: find
+          .descendant(
+            of: find.byKey(const ValueKey('job-detail-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+
+    expect(find.text('Peta lokasi kerja'), findsOneWidget);
+    expect(find.textContaining('Peta hanya menunjukkan area perkiraan'),
+        findsOneWidget);
   });
 
   testWidgets('titik awal perjalanan dapat diisi dan disimpan', (tester) async {
@@ -581,7 +622,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Lihat cara ke lokasi'),
-      300,
+      500,
       scrollable: find
           .descendant(
             of: find.byKey(const ValueKey('job-detail-list')),
@@ -589,12 +630,12 @@ void main() {
           )
           .first,
     );
-    await tester.tap(find.text('Lihat cara ke lokasi'));
+    await _tapAboveBottomBar(tester, find.text('Lihat cara ke lokasi'));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
       find.text('Peta lokasi kerja'),
-      250,
+      500,
       scrollable: find
           .descendant(
             of: find.byKey(const ValueKey('location-page-list')),
@@ -605,7 +646,7 @@ void main() {
     expect(find.text('Peta lokasi kerja'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byType(TextField),
-      250,
+      500,
       scrollable: find
           .descendant(
             of: find.byKey(const ValueKey('location-page-list')),
@@ -616,7 +657,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Stasiun Bandung');
     await tester.scrollUntilVisible(
       find.text('Simpan titik awal'),
-      120,
+      500,
       scrollable: find
           .descendant(
             of: find.byKey(const ValueKey('location-page-list')),
@@ -653,7 +694,7 @@ void main() {
           )
           .first,
     );
-    await tester.tap(find.text('Lihat cara ke lokasi'));
+    await _tapAboveBottomBar(tester, find.text('Lihat cara ke lokasi'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('location-page-list')), findsOneWidget);
     expect(

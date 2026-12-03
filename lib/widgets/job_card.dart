@@ -95,11 +95,13 @@ class JobCard extends StatelessWidget {
                   child: Text(
                     compatibility.label,
                     style: theme.textTheme.labelLarge?.copyWith(
+                      // secondary = Career Green tone (006E2C light / 6DDD81 dark)
+                      // tertiary  = Empower Orange tone (8A4300 light / FFB786 dark)
                       color: switch (compatibility.status) {
                         CompatibilityStatus.suitable =>
-                          theme.colorScheme.primary,
+                          theme.colorScheme.secondary,
                         CompatibilityStatus.partiallySuitable =>
-                          theme.colorScheme.onSecondaryContainer,
+                          theme.colorScheme.tertiary,
                         CompatibilityStatus.unsuitable =>
                           theme.colorScheme.error,
                         CompatibilityStatus.insufficientInformation =>

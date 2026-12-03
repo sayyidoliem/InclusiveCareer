@@ -8,6 +8,7 @@ import '../state/accessibility_controller.dart';
 import '../state/user_data_controller.dart';
 import '../utils/accessibility_feedback.dart';
 import '../utils/job_compatibility.dart';
+import '../widgets/job_location_map.dart';
 import 'apply_page.dart';
 import 'company_reviews_page.dart';
 import 'location_page.dart';
@@ -183,6 +184,18 @@ class JobDetailPage extends StatelessWidget {
                 ),
               const SizedBox(height: 24),
               const _SectionTitle('Lokasi dan cara ke sana'),
+              if (job.workArrangement == WorkArrangement.remote)
+                const Text(
+                  'Pekerjaan ini jarak jauh, jadi tidak ada kantor yang perlu dipetakan.',
+                )
+              else ...[
+                JobLocationMap(
+                  job: job,
+                  onTap: () =>
+                      Navigator.of(context).push(LocationPage.route(job)),
+                ),
+                const SizedBox(height: 8),
+              ],
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.directions),
