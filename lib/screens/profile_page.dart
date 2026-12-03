@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../models/user_profile.dart';
 import '../state/user_data_controller.dart';
 import '../utils/application_cv_storage.dart';
+import 'employer_auth_page.dart';
 
 /// Halaman Profil Saya untuk menyimpan data diri, keahlian, pengalaman, dan CV default.
 class ProfilePage extends StatefulWidget {
@@ -187,7 +188,18 @@ class _ProfilePageState extends State<ProfilePage> {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profil Saya')),
+      appBar: AppBar(
+        title: const Text('Profil Saya'),
+        actions: [
+          IconButton(
+            tooltip: 'Dashboard pemberi kerja',
+            icon: const Icon(Icons.business_center_outlined),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const EmployerAuthPage())),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
