@@ -12,6 +12,7 @@ import '../widgets/job_location_map.dart';
 import 'apply_page.dart';
 import 'company_reviews_page.dart';
 import 'location_page.dart';
+import 'ai_chat_page.dart';
 
 /// Detail lowongan dengan gambaran pekerjaan, lokasi, dan survei perusahaan.
 class JobDetailPage extends StatelessWidget {
@@ -118,6 +119,24 @@ class JobDetailPage extends StatelessWidget {
               _InfoRow(icon: Icons.payments_outlined, text: job.salaryText),
               const SizedBox(height: 20),
               _CompatibilityCard(compatibility: compatibility),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    AccessibilityFeedbackService.instance.triggerHaptic(
+                      context,
+                    );
+                    Navigator.of(context).push(
+                      AiChatPage.route(
+                        jobContext: '${job.title} di ${job.company}',
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.auto_awesome),
+                  label: const Text('Tanya dengan AI tentang lowongan ini'),
+                ),
+              ),
               const SizedBox(height: 24),
               const _SectionTitle('Gambaran pekerjaan'),
               Text(job.description),
@@ -242,13 +261,10 @@ class JobDetailPage extends StatelessWidget {
               ],
               const SizedBox(height: 24),
               const _SectionTitle('Tahapan rekrutmen dan bentuk tes'),
-              if (job.recruitmentStages.isEmpty)
-                Text(job.assessmentFormat)
-              else ...[
+              Text('Bentuk tes: ${job.assessmentFormat}'),
+              const SizedBox(height: 8),
+              if (job.recruitmentStages.isNotEmpty)
                 _BulletList(items: job.recruitmentStages),
-                const SizedBox(height: 8),
-                Text('Bentuk tes: ${job.assessmentFormat}'),
-              ],
               const SizedBox(height: 16),
             ],
           ),

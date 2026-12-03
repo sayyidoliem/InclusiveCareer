@@ -11,11 +11,13 @@ import '../models/job.dart';
 import '../models/saved_job_search.dart';
 import '../state/job_catalog.dart';
 import '../state/user_data_controller.dart';
+import '../utils/accessibility_feedback.dart';
 import '../utils/job_filter.dart';
 import '../widgets/job_card.dart';
 import '../widgets/message_view.dart';
 import '../widgets/multi_select_dialog.dart';
 import 'job_detail_page.dart';
+import 'ai_chat_page.dart';
 import 'saved_search_alerts_page.dart';
 
 /// Halaman pencarian lowongan dengan filter kebutuhan, cara kerja, dan lokasi.
@@ -297,6 +299,15 @@ class _JobSearchPageState extends State<JobSearchPage> {
         employmentTypes,
         educationRequirements,
         experienceRequirements,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        tooltip: 'Tanya AI',
+        onPressed: () {
+          AccessibilityFeedbackService.instance.triggerHaptic(context);
+          Navigator.of(context).push(AiChatPage.route());
+        },
+        icon: const Icon(Icons.auto_awesome),
+        label: const Text('Tanya AI'),
       ),
     );
   }

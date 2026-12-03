@@ -43,10 +43,15 @@ class AuthEntryPage extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                        Icon(
-                          Icons.diversity_3,
-                          size: 56,
-                          color: colors.onPrimary,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            'assets/images/logo.jpg',
+                            width: 72,
+                            height: 72,
+                            fit: BoxFit.cover,
+                            semanticLabel: 'Logo InclusiveCareer',
+                          ),
                         ),
                         const SizedBox(height: 12),
                         Text(

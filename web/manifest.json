@@ -1,6 +1,6 @@
 {
-    "name": "inclusive_career",
-    "short_name": "inclusive_career",
+    "name": "InclusiveCareer",
+    "short_name": "InclusiveCareer",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

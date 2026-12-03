@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'auth_entry_page.dart';
+import 'accessibility_settings_page.dart';
+import '../utils/accessibility_feedback.dart';
 
 class EmployerDashboardPage extends StatefulWidget {
   const EmployerDashboardPage({super.key});
@@ -193,21 +195,35 @@ class _EmployerDashboardPageState extends State<EmployerDashboardPage> {
             ),
           ),
           IconButton(
-            tooltip: 'Keluar',
-            onPressed: _logout,
-            icon: const Icon(Icons.logout),
+            tooltip: 'Pengaturan aksesibilitas',
+            onPressed: () {
+              AccessibilityFeedbackService.instance.triggerHaptic(context);
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const AccessibilitySettingsPage(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.accessibility_new),
           ),
+          IconButton(
+            tooltip: 'Bacakan ringkasan dashboard',
+            onPressed: () {
+              AccessibilityFeedbackService.instance.triggerHaptic(context);
+              AccessibilityFeedbackService.instance.speak(
+                context,
+                'Dashboard pemberi kerja. Dua lowongan aktif, dua puluh lima lamaran baru, dan profil inklusi delapan puluh dua persen.',
+                force: true,
+              );
+            },
+            icon: const Icon(Icons.volume_up_outlined),
+          ),
+          IconButton(onPressed: _logout, icon: const Icon(Icons.logout)),
           Padding(
             padding: const EdgeInsets.only(right: 16),
-            child: CircleAvatar(
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              child: Text(
-                'SN',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            child: const CircleAvatar(
+              backgroundImage: AssetImage('assets/images/logo.jpg'),
+              child: SizedBox.shrink(),
             ),
           ),
         ],
@@ -218,8 +234,12 @@ class _EmployerDashboardPageState extends State<EmployerDashboardPage> {
                 NavigationRail(
                   selectedIndex: _selectedIndex,
                   labelType: NavigationRailLabelType.all,
-                  onDestinationSelected: (value) =>
-                      setState(() => _selectedIndex = value),
+                  onDestinationSelected: (value) {
+                    AccessibilityFeedbackService.instance.triggerHaptic(
+                      context,
+                    );
+                    setState(() => _selectedIndex = value);
+                  },
                   destinations: const [
                     NavigationRailDestination(
                       icon: Icon(Icons.dashboard_outlined),
@@ -252,8 +272,10 @@ class _EmployerDashboardPageState extends State<EmployerDashboardPage> {
           ? null
           : NavigationBar(
               selectedIndex: _selectedIndex,
-              onDestinationSelected: (value) =>
-                  setState(() => _selectedIndex = value),
+              onDestinationSelected: (value) {
+                AccessibilityFeedbackService.instance.triggerHaptic(context);
+                setState(() => _selectedIndex = value);
+              },
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.dashboard_outlined),
