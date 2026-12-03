@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/disability.dart';
 import '../models/facility.dart';
 import '../state/accessibility_controller.dart';
+import '../state/language_controller.dart';
 import '../state/user_data_controller.dart';
 import '../utils/accessibility_feedback.dart';
 import '../widgets/multi_select_dialog.dart';
@@ -109,6 +110,38 @@ class AccessibilitySettingsPage extends StatelessWidget {
                     ? 'Profil aktif. Kecocokan akan terlihat di kartu dan detail lowongan.'
                     : 'Profil belum diisi. Anda tetap dapat mencari lowongan tanpa personalisasi.',
                 style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 28),
+              _SectionHeading('Bahasa / Language'),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.translate),
+                  title: const Text('Bahasa aplikasi'),
+                  subtitle: Text(
+                    context.watch<LanguageController?>()?.language.label ??
+                        'Bahasa Indonesia',
+                  ),
+                  trailing: DropdownButton<AppLanguage>(
+                    value:
+                        context.watch<LanguageController?>()?.language ??
+                        AppLanguage.indonesian,
+                    underline: const SizedBox.shrink(),
+                    items: [
+                      for (final language in AppLanguage.values)
+                        DropdownMenuItem(
+                          value: language,
+                          child: Text(language.label),
+                        ),
+                    ],
+                    onChanged: (language) {
+                      if (language != null) {
+                        context.read<LanguageController?>()?.setLanguage(
+                          language,
+                        );
+                      }
+                    },
+                  ),
+                ),
               ),
               const SizedBox(height: 28),
               _SectionHeading('Tampilan aplikasi'),

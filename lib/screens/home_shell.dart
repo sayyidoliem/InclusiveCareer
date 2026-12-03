@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../state/language_controller.dart';
 
 import 'accessibility_settings_page.dart';
 import 'applications_page.dart';
@@ -20,27 +22,32 @@ class _HomeShellState extends State<HomeShell> {
 
   static const List<_Destination> _destinations = [
     _Destination(
-      label: 'Cari Kerja',
+      idLabel: 'Cari Kerja',
+      enLabel: 'Find Jobs',
       icon: Icons.search,
       selectedIcon: Icons.manage_search,
     ),
     _Destination(
-      label: 'Tersimpan',
+      idLabel: 'Tersimpan',
+      enLabel: 'Saved',
       icon: Icons.bookmark_border,
       selectedIcon: Icons.bookmark,
     ),
     _Destination(
-      label: 'Lamaran',
+      idLabel: 'Lamaran',
+      enLabel: 'Applications',
       icon: Icons.assignment_outlined,
       selectedIcon: Icons.assignment,
     ),
     _Destination(
-      label: 'Profil',
+      idLabel: 'Profil',
+      enLabel: 'Profile',
       icon: Icons.person_outline,
       selectedIcon: Icons.person,
     ),
     _Destination(
-      label: 'Pengaturan',
+      idLabel: 'Pengaturan',
+      enLabel: 'Settings',
       icon: Icons.tune,
       selectedIcon: Icons.tune,
     ),
@@ -63,6 +70,9 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= _wideLayoutBreakpoint;
+    final language =
+        context.watch<LanguageController?>()?.language ??
+        AppLanguage.indonesian;
     final pages = IndexedStack(index: _selectedIndex, children: _pages);
 
     if (isWide) {
@@ -78,7 +88,7 @@ class _HomeShellState extends State<HomeShell> {
                   NavigationRailDestination(
                     icon: Icon(destination.icon),
                     selectedIcon: Icon(destination.selectedIcon),
-                    label: Text(destination.label),
+                    label: Text(destination.label(language)),
                   ),
               ],
             ),
@@ -99,7 +109,7 @@ class _HomeShellState extends State<HomeShell> {
             NavigationDestination(
               icon: Icon(destination.icon),
               selectedIcon: Icon(destination.selectedIcon),
-              label: destination.label,
+              label: destination.label(language),
             ),
         ],
       ),
@@ -109,12 +119,17 @@ class _HomeShellState extends State<HomeShell> {
 
 class _Destination {
   const _Destination({
-    required this.label,
+    required this.idLabel,
+    required this.enLabel,
     required this.icon,
     required this.selectedIcon,
   });
 
-  final String label;
+  final String idLabel;
+  final String enLabel;
   final IconData icon;
   final IconData selectedIcon;
+
+  String label(AppLanguage language) =>
+      language == AppLanguage.english ? enLabel : idLabel;
 }

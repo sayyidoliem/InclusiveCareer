@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'screens/auth_entry_page.dart';
 import 'state/accessibility_controller.dart';
+import 'state/language_controller.dart';
 import 'theme/app_theme.dart';
 
 class InclusiveCareerApp extends StatelessWidget {
@@ -12,13 +13,19 @@ class InclusiveCareerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<AccessibilityController>().settings;
+    final language =
+        context.watch<LanguageController?>()?.language ??
+        AppLanguage.indonesian;
 
     return MaterialApp(
       title: 'InclusiveCareer',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(settings),
-      locale: const Locale('id'),
-      supportedLocales: const [Locale('id'), Locale('en')],
+      locale: language.locale,
+      supportedLocales: [
+        for (final supportedLanguage in AppLanguage.values)
+          supportedLanguage.locale,
+      ],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => _TextScale(
         factor: settings.textScale,

@@ -9,6 +9,7 @@ import 'data/job_repository.dart';
 import 'data/supabase_job_repository.dart';
 import 'state/accessibility_controller.dart';
 import 'state/job_catalog.dart';
+import 'state/language_controller.dart';
 import 'state/user_data_controller.dart';
 
 Future<void> main() async {
@@ -36,6 +37,7 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AccessibilityController(prefs)),
+        ChangeNotifierProvider(create: (_) => LanguageController(prefs)),
         ChangeNotifierProvider(create: (_) => UserDataController(prefs)),
         ChangeNotifierProvider(
           lazy: false,
