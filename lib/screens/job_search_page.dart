@@ -185,23 +185,6 @@ class _JobSearchPageState extends State<JobSearchPage> {
     Navigator.of(context).push(JobDetailPage.route(job));
   }
 
-  Future<void> _selectFacilities(Set<Facility> currentSelection) async {
-    final selected = await showMultiSelectDialog<Facility>(
-      context: context,
-      title: 'Pilih fasilitas yang diperlukan',
-      options: Facility.values,
-      selected: currentSelection,
-      labelFor: (facility) => facility.label,
-      iconFor: (facility) => facility.icon,
-    );
-    if (!mounted || selected == null) return;
-    setState(() {
-      _selectedFacilities
-        ..clear()
-        ..addAll(selected);
-    });
-  }
-
   Future<void> _openAdvancedFilters(
     List<String> employmentTypes,
     List<String> educationRequirements,
@@ -483,24 +466,6 @@ class _JobSearchPageState extends State<JobSearchPage> {
               ),
             ],
           ],
-        ),
-        const SizedBox(height: 20),
-        Semantics(
-          header: true,
-          child: Text(
-            'Kebutuhan aksesibilitas',
-            style: theme.textTheme.titleMedium,
-          ),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          onPressed: () => _selectFacilities(_selectedFacilities),
-          icon: const Icon(Icons.accessibility_new),
-          label: Text(
-            _selectedFacilities.isEmpty
-                ? 'Pilih fasilitas yang dibutuhkan'
-                : 'Fasilitas dipilih (${_selectedFacilities.length})',
-          ),
         ),
         const SizedBox(height: 12),
         if (hasProfile)

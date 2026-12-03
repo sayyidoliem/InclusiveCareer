@@ -258,9 +258,9 @@ class _LocationMapCard extends StatelessWidget {
                         point: center,
                         width: 48,
                         height: 48,
-                        child: const Icon(
+                        child: Icon(
                           Icons.location_pin,
-                          color: Colors.red,
+                          color: Theme.of(context).colorScheme.error,
                           size: 44,
                           semanticLabel: 'Titik lokasi kerja',
                         ),

@@ -337,7 +337,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Menampilkan 6 dari 6 lowongan'), findsOneWidget);
-    expect(find.text('Pilih fasilitas yang dibutuhkan'), findsOneWidget);
+    expect(find.text('Filter lengkap'), findsOneWidget);
     expect(find.byTooltip('Cari dengan suara'), findsOneWidget);
   });
 
@@ -387,7 +387,14 @@ void main() {
   testWidgets('filter fasilitas memperbarui hasil', (tester) async {
     await _pumpApp(tester);
 
-    await tester.tap(find.text('Pilih fasilitas yang dibutuhkan'));
+    await tester.tap(find.text('Filter lengkap'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Pilih fasilitas'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Pilih fasilitas'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Juru bahasa isyarat'),
@@ -398,6 +405,8 @@ void main() {
       find.widgetWithText(CheckboxListTile, 'Juru bahasa isyarat'),
     );
     await tester.tap(find.text('Simpan pilihan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terapkan filter'));
     await tester.pumpAndSettle();
 
     expect(find.text('Menampilkan 1 dari 6 lowongan'), findsOneWidget);
@@ -692,10 +701,19 @@ void main() {
   ) async {
     await _pumpApp(tester);
 
-    await tester.tap(find.text('Pilih fasilitas yang dibutuhkan'));
+    await tester.tap(find.text('Filter lengkap'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Pilih fasilitas'),
+      250,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Pilih fasilitas'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(CheckboxListTile, 'Akses kursi roda'));
     await tester.tap(find.text('Simpan pilihan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terapkan filter'));
     await tester.pumpAndSettle();
     expect(find.text('Menampilkan 3 dari 6 lowongan'), findsOneWidget);
 
