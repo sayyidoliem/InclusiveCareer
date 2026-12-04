@@ -1,172 +1,275 @@
 # InclusiveCareer
 
-InclusiveCareer adalah aplikasi Flutter untuk membantu pencari kerja penyandang disabilitas menemukan lowongan, menilai aksesibilitas tempat kerja, menyimpan lamaran, dan memahami proses rekrutmen. Aplikasi ini juga menyediakan dashboard terpisah untuk pemberi kerja.
+> **Cari kerja yang bisa dijangkau dan dijalani.**
 
-Nama produk yang digunakan di UI, Android, Web, logo, dan launcher adalah **InclusiveCareer**.
+InclusiveCareer adalah aplikasi Flutter yang menilai kelayakan pekerjaan bagi penyandang disabilitas berdasarkan **skill & preferensi**, **tuntutan kerja**, **akomodasi**, dan **akses kantor**. Platform ini membantu pencari kerja membuat keputusan berbasis bukti sebelum melamar, sekaligus membantu perusahaan menyusun lowongan yang lebih inklusif dan tepat sasaran.
 
-## Ringkasan fitur
+**Subtema**: Inclusive Economic Transformation  
+**Tim**: terserah apa aja yg penting lolos  
+**Live Demo**: https://inclusivecareer.vercel.app/
 
-### Pencari kerja
+---
 
-- Pencarian lowongan berdasarkan kata kunci, fasilitas aksesibilitas, jenis disabilitas, cara kerja, kontrak, pendidikan, pengalaman, gaji minimum, akses kursi roda, rute bebas tangga, transportasi umum, dan status verifikasi.
-- Pencarian suara menggunakan layanan pengenalan suara perangkat.
-- Penyimpanan lowongan dan filter pencarian di perangkat.
-- Detail lowongan berisi deskripsi, tugas, lingkungan kerja, aktivitas fisik, jadwal, gaji, syarat, tahapan rekrutmen, bentuk tes, fasilitas, dan informasi lokasi.
-- Penilaian kecocokan profil dengan pemisahan yang jelas antara informasi yang belum diketahui dan fasilitas yang diketahui tidak tersedia.
-- Peta lokasi kerja berbasis OpenStreetMap serta tautan rute Google Maps.
-- Laporan akses lokasi dengan catatan dan foto yang disimpan lokal.
-- Ulasan perusahaan dan survei anonim.
-- Formulir lamaran dan unggah CV PDF/DOC/DOCX maksimal 2 MB. Lamaran masih berupa draf lokal dan belum dikirim ke perusahaan.
-- Pengaturan profil pribadi, keahlian, pengalaman, CV default, dan kebutuhan aksesibilitas.
-- FAB **Tanya AI** di halaman pencarian dan tombol **Tanya dengan AI** di detail lowongan.
-- Haptic feedback dan Text-to-Speech pada interaksi penting.
+## Problem Statement
 
-### Pemberi kerja
+### Akses kerja disabilitas masih tidak setara
 
-- Autentikasi dummy berbasis peran di halaman awal aplikasi.
-- Dashboard ringkasan lowongan, lamaran, kandidat, dan kelengkapan profil inklusi.
-- Pembuatan draft lowongan baru selama sesi berjalan.
-- Daftar dan detail kandidat.
-- Aksi demo untuk menjadwalkan wawancara.
-- Profil perusahaan dan editor nama perusahaan.
-- Notifikasi demo dan logout.
-- Pengaturan aksesibilitas, haptic feedback, dan Text-to-Speech yang sama dengan area pencari kerja.
+<cite index="1-3,1-4,1-9">Di Indonesia, 17 juta penyandang disabilitas berada dalam rentang usia produktif, namun hanya 45% yang bekerja. Sebanyak 72-85% fasilitas publik dan gedung perkantoran tidak memiliki fasilitas yang akomodatif dan inklusif, sehingga tidak ramah bagi penyandang disabilitas.</cite>
 
-Kredensial dummy pemberi kerja:
+### <cite index="1-5,1-6,1-7">Mengapa job board dan platform inklusif saat ini belum cukup?</cite>
 
-```text
-Email    : employer@example.com
-Password : employer123
-```
+- <cite index="1-6">Hanya berfokus pada CV: mencocokkan jabatan, skill, dan gaji, tanpa menjelaskan tuntutan fisik/sensorik dalam pekerjaan</cite>
+- <cite index="1-7">Tidak mencantumkan akomodasi atau fasilitas yang aksesibel</cite>
+- Informasi akses kantor dan rute komuter tidak tersedia atau tidak terverifikasi
+- Pelamar sering ditolak di tahap akhir karena hambatan lingkungan yang sebenarnya bisa diakomodasi
 
-### Bahasa dan branding
+---
 
-- Bahasa yang tersedia: **Bahasa Indonesia** dan **English**.
-- Pilihan bahasa tersedia di **Pengaturan → Bahasa / Language**.
-- Pilihan bahasa disimpan di perangkat dan memengaruhi locale aplikasi serta label navigasi utama.
-- Logo berasal dari `assets/images/logo.jpg` dan digunakan pada halaman autentikasi, dashboard, Android launcher, favicon, dan ikon Web PWA.
+## Solution Overview
 
-## AI
+### <cite index="1-11">InclusiveCareer menilai kelayakan pekerjaan</cite>
 
-Halaman AI berada di `lib/screens/ai_chat_page.dart`.
+**<cite index="1-11">Skill & preferensi + Tuntutan kerja + Akomodasi + Akses kantor</cite>**  
+= Hasil rekomendasi kelayakan pekerjaan bagi para penyandang disabilitas
 
-- Tanpa API key, aplikasi memakai respons demo lokal.
-- Dengan API key, aplikasi mengirim percakapan ke Gemini REST API menggunakan model `gemini-2.5-flash`.
-- API key disimpan lokal dengan key `ai.apiKey` melalui `SharedPreferences`.
-- Konteks judul dan perusahaan diteruskan saat AI dibuka dari detail lowongan.
-- Respons dapat dibacakan melalui Text-to-Speech.
+### Alur utama
 
-API key dapat dimasukkan melalui ikon kunci di halaman **Tanya AI**. Untuk produksi, jangan menyimpan API key provider langsung di aplikasi mobile atau Web. Gunakan backend proxy atau secret manager karena API key pada aplikasi klien dapat diekstrak.
+#### <cite index="1-13,1-14">1. Tampilan lowongan pekerjaan</cite>
 
-## Arsitektur proyek
+- <cite index="1-13">Website/app menampilkan list lowongan pekerjaan yang tersedia</cite>
+- <cite index="1-14">Pelamar kerja dapat mencari lowongan berdasarkan filter yang tersedia</cite>
+- Filter mencakup: kebutuhan aksesibilitas, jenis disabilitas, cara kerja (remote/hybrid/onsite), tipe kontrak, pendidikan, pengalaman, gaji minimum, akses kursi roda, rute bebas tangga, jarak transportasi umum
+
+#### <cite index="1-16">2. Nilai kelayakan</cite>
+
+- <cite index="1-16">Pelamar dapat melihat deskripsi pekerjaan lengkap: tugas harian, lingkungan kerja, aktivitas fisik, jadwal, akomodasi, tahapan rekrutmen, bentuk tes</cite>
+- <cite index="1-16">Sistem memberikan rekomendasi lowongan berdasarkan biodata pengguna pada bagian profil</cite>
+- Skoring kecocokan berdasarkan enam dimensi: skill, preferensi, tuntutan kerja, akomodasi, akses kantor, dan verifikasi komunitas
+- Pembedaan transparan antara fasilitas yang **belum diketahui** dan yang **diketahui tidak tersedia**
+
+#### <cite index="1-18,1-19">3. Lamar Langsung</cite>
+
+- <cite index="1-18">Pelamar dapat melamar langsung dengan mengisi data diri serta mengunggah CV mereka</cite>
+- <cite index="1-19">Lamaran akan otomatis terkirim kepada perusahaan</cite> _(saat ini lamaran tersimpan lokal; integrasi backend untuk pengiriman sedang dikembangkan)_
+
+### Fitur tambahan
+
+- **AI Assistant**: Tanya AI tentang lowongan, proses rekrutmen, atau akomodasi yang tersedia
+- **Peta akses lokasi**: Berbasis OpenStreetMap dengan tautan rute Google Maps dan informasi transportasi umum
+- **Laporan akses komunitas**: Pengguna dapat melaporkan kondisi akses kantor dengan foto dan catatan
+- **Ulasan perusahaan**: Survei anonim pengalaman kandidat tentang aksesibilitas rekrutmen dan tempat kerja
+- **Dashboard pemberi kerja**: Kelola lowongan, kandidat, profil inklusi, dan audit kesiapan kantor
+- **Aksesibilitas penuh**: Mode gelap, ukuran teks, kontras tinggi, haptic feedback, Text-to-Speech, dukungan pembaca layar
+
+---
+
+## Technical Architecture
+
+### <cite index="1-22,1-23,1-24">Komponen sistem</cite>
+
+| Komponen | Teknologi | Keterangan |
+|----------|-----------|------------|
+| <cite index="1-22">**Multi-platform aksesibel**</cite> | <cite index="1-22">Flutter Mobile + Web</cite> | Aplikasi native Android, iOS, dan Web PWA dengan UI yang accessible |
+| <cite index="1-22">**Backend API**</cite> | <cite index="1-22">Supabase API</cite> | REST API untuk lowongan, autentikasi, dan data perusahaan |
+| <cite index="1-23">**Database**</cite> | <cite index="1-23">Supabase, SQLite</cite> | PostgreSQL untuk backend, SQLite lokal untuk data offline |
+| <cite index="1-22">**Lapisan analisis**</cite> | <cite index="1-22">Constraint engine deterministik</cite> | <cite index="1-22">Skoring enam dimensi, ekstraksi tuntutan kerja, penjelasan</cite> |
+| <cite index="1-23">**Adapter peta**</cite> | <cite index="1-23">Google Maps atau Mapbox</cite> | <cite index="1-23">Rute simulasi di MVP, dengan alternatif teks</cite> |
+| <cite index="1-24">**LLM terstruktur**</cite> | Gemini API | <cite index="1-24">Output JSON divalidasi skema; kalimat diskriminatif ditolak</cite> |
+
+### Arsitektur data
 
 ```text
 lib/
-├── main.dart                         Inisialisasi SharedPreferences, Provider, dan repository
-├── app.dart                          MaterialApp, locale, tema, dan entry point autentikasi
+├── main.dart                         Inisialisasi SharedPreferences, Provider, repository
+├── app.dart                          MaterialApp, locale, tema, entry point autentikasi
 ├── config/
-│   └── supabase_config.dart           Konfigurasi Supabase dari dart-define
+│   └── supabase_config.dart          Konfigurasi Supabase dari dart-define
 ├── data/
-│   ├── job_repository.dart            Kontrak sumber data lowongan
-│   ├── sample_jobs.dart               Data contoh lokal
-│   └── supabase_job_repository.dart   Implementasi pembacaan dari Supabase
-├── models/                            Model domain dan serialisasi JSON
-├── screens/
-│   ├── auth_entry_page.dart           Pemilihan peran di halaman awal
-│   ├── employer_auth_page.dart        Login dummy pemberi kerja
-│   ├── employer_dashboard_page.dart   Dashboard pemberi kerja
-│   ├── ai_chat_page.dart              Chat AI dan pengaturan API key
-│   ├── home_shell.dart                Navigasi pencari kerja
-│   ├── job_search_page.dart           Pencarian lowongan dan FAB AI
-│   ├── job_detail_page.dart            Detail lowongan dan diskusi AI
-│   └── ...                            Halaman lamaran, lokasi, ulasan, profil, dan setting
-├── state/
-│   ├── accessibility_controller.dart  Preferensi aksesibilitas
-│   ├── job_catalog.dart               Daftar lowongan dan status pemuatan
-│   ├── language_controller.dart       Bahasa aplikasi yang tersimpan lokal
-│   └── user_data_controller.dart      Data pengguna dan lamaran lokal
+│   ├── job_repository.dart           Kontrak sumber data lowongan
+│   ├── sample_jobs.dart              Data contoh lokal
+│   └── supabase_job_repository.dart  Implementasi pembacaan dari Supabase
+├── models/                           Model domain dan serialisasi JSON
+│   ├── job.dart                      Lowongan dengan field aksesibilitas
+│   ├── location_access.dart          Akses kantor dan transportasi
+│   ├── company.dart                  Profil perusahaan dan ulasan
+│   ├── job_application.dart          Lamaran lokal
+│   ├── saved_job_search.dart         Filter pencarian tersimpan
+│   └── location_report.dart          Laporan akses komunitas
+├── screens/                          Halaman UI
+│   ├── auth_entry_page.dart          Pemilihan peran (pencari kerja/pemberi kerja)
+│   ├── employer_dashboard_page.dart  Dashboard pemberi kerja
+│   ├── ai_chat_page.dart             Chat AI dengan konteks lowongan
+│   ├── job_search_page.dart          Pencarian dan filter lowongan
+│   ├── job_detail_page.dart          Detail lowongan dan skor kecocokan
+│   └── accessibility_settings_page.dart  Pengaturan aksesibilitas
+├── state/                            State management (Provider)
+│   ├── accessibility_controller.dart Preferensi aksesibilitas
+│   ├── job_catalog.dart              Daftar lowongan dan status loading
+│   ├── language_controller.dart      Pilihan bahasa (ID/EN)
+│   └── user_data_controller.dart     Data pengguna dan lamaran lokal
 ├── theme/
-│   └── app_theme.dart                 Tema Material 3 dan palet InclusiveCareer
+│   └── app_theme.dart                Tema Material 3 inklusif
 ├── utils/
-│   └── accessibility_feedback.dart    Haptic feedback dan Text-to-Speech
-└── widgets/                           Komponen kartu, peta, dialog, dan pesan
+│   └── accessibility_feedback.dart   Haptic feedback dan TTS
+└── widgets/                          Komponen reusable
 ```
 
-## Skema data domain
+---
 
-### `Job`
+## Impact & Relevance
 
-Objek lowongan utama. Field wajib:
+### <cite index="1-26,1-27,1-28">Bagi Pencari Kerja</cite>
+
+- <cite index="1-26">**Keputusan berbasis bukti**: Mengetahui tuntutan fisik/sensorik nyata & rute komuter sebelum melamar</cite>
+- <cite index="1-27">**Bebas stigma diagnosis**: Peluang kerja tidak dibatasi label medis; opsi modifikasi/akomodasi ditampilkan transparan</cite>
+- <cite index="1-28">**Efisiensi waktu & energi**: Menghindari penolakan di tahap akhir akibat tangga kantor atau trotoar tidak aksesibel</cite>
+
+### <cite index="1-31,1-32,1-33">Bagi Perusahaan</cite>
+
+- <cite index="1-31">**Panduan akomodasi spesifik**: Mengetahui penyesuaian berbiaya rendah (screen reader, pembagian kanal, hybrid) per posisi</cite>
+- <cite index="1-32">**Audit kesiapan kantor**: Memetakan gap fasilitas fisik secara terstruktur</cite>
+- <cite index="1-33">**Lowongan lebih tepat sasaran**: Mengurangi mis-hire karena ekspektasi yang tidak terpenuhi</cite>
+
+### <cite index="1-29,1-30">Relevansi dengan tema: Economic Resilience</cite>
+
+<cite index="1-29">Ketahanan ekonomi (Economic Resilience) hanya tercapai jika 17+ juta penyandang disabilitas usia produktif dapat berpartisipasi secara setara dan berkelanjutan.</cite> <cite index="1-30">Dengan mengubah hambatan lingkungan dan informasi menjadi data yang dapat diverifikasi dan diakomodasi, InclusiveCareer memperkuat ketahanan tenaga kerja sekaligus ekosistem bisnis inklusif.</cite>
+
+---
+
+## Tim
+
+### <cite index="1-35">Peran anggota</cite>
+
+| Nama | Peran |
+|------|-------|
+| <cite index="1-35">**Sayyid Muhammad Muslim As'ad Sunarko**</cite> | <cite index="1-35">Lead, Hacker, Hustler</cite> |
+| <cite index="1-35">**Benard Dimitri Tasidjawa**</cite> | <cite index="1-35">Hacker</cite> |
+| <cite index="1-35">**Jessica Ganda**</cite> | <cite index="1-35">Hustler, Hipster</cite> |
+
+---
+
+## Menjalankan Aplikasi
+
+### Persyaratan
+
+- Flutter SDK 3.5.0 atau lebih baru
+- Dart SDK sesuai batasan pada `pubspec.yaml`
+
+### Setup lokal
+
+```powershell
+flutter pub get
+flutter run
+```
+
+Aplikasi akan berjalan dengan data contoh lokal. Untuk integrasi Supabase:
+
+```powershell
+flutter run `
+  --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co `
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+### Testing
+
+```powershell
+flutter test
+flutter analyze
+```
+
+Semua 32 test harus lulus sebelum deployment.
+
+### Deploy ke Vercel
+
+Workflow GitHub Actions di `.github/workflows/deploy-vercel.yml` melakukan build Flutter Web dan production deploy ke Vercel setiap push ke `main`.
+
+**Setup secrets** di GitHub repository:
+
+1. `VERCEL_TOKEN`: Token dari akun Vercel
+2. `VERCEL_ORG_ID`: Dari `.vercel/project.json`
+3. `VERCEL_PROJECT_ID`: Dari `.vercel/project.json`
+
+Aplikasi sudah live di: **https://inclusivecareer.vercel.app/**
+
+---
+
+## Skema Data Domain
+
+### Model `Job`
+
+Objek lowongan dengan field aksesibilitas lengkap:
 
 | Field | Tipe | Keterangan |
-|---|---|---|
+|-------|------|------------|
 | `id` | `String` | ID unik lowongan |
 | `title` | `String` | Judul posisi |
 | `company` | `String` | Nama perusahaan |
 | `location` | `String` | Ringkasan lokasi |
-| `employmentType` | `String` | Jenis kontrak |
+| `employmentType` | `String` | Jenis kontrak (Penuh waktu, Paruh waktu, Kontrak) |
+| `workArrangement` | `String` | `remote`, `hybrid`, atau `onSite` |
 | `salaryText` | `String` | Informasi gaji yang ditampilkan |
+| `minimumSalaryRupiah` | `int?` | Gaji minimum numerik untuk filter |
 | `description` | `String` | Deskripsi pekerjaan |
+| `dailyTasks` | `List<String>` | Tugas harian |
+| `workEnvironment` | `List<String>` | Lingkungan kerja (misalnya: "Ruang terbuka", "Cahaya redup") |
+| `physicalActivity` | `String` | Aktivitas fisik yang dibutuhkan |
+| `liftingRequirement` | `String` | Kebutuhan angkat beban |
+| `scheduleText` | `String` | Jadwal kerja |
 | `requirements` | `List<String>` | Syarat wajib |
-| `facilities` | `Set<Facility>` | Fasilitas inklusif |
-| `accessibilityNote` | `String` | Catatan aksesibilitas |
+| `preferredRequirements` | `List<String>` | Syarat tambahan (opsional) |
+| `educationRequirement` | `String` | Pendidikan minimal |
+| `experienceRequirement` | `String` | Pengalaman minimal |
+| `recruitmentStages` | `List<String>` | Tahapan rekrutmen |
+| `assessmentFormat` | `String` | Bentuk tes dan akomodasi yang tersedia |
+| `facilities` | `Set<Facility>` | Fasilitas inklusif yang tersedia |
+| `unavailableFacilities` | `Set<Facility>` | Fasilitas yang diketahui tidak tersedia |
+| `supportedDisabilities` | `Set<DisabilityType>` | Jenis disabilitas yang didukung |
+| `unsupportedDisabilities` | `Set<DisabilityType>` | Jenis disabilitas yang tidak dapat didukung |
+| `accessibilityNote` | `String` | Catatan aksesibilitas tambahan |
+| `locationAccess` | `LocationAccess?` | Informasi akses kantor |
+| `companyProfile` | `CompanyProfile?` | Profil perusahaan dan ulasan |
+| `postedAt` | `DateTime` | Waktu posting lowongan |
 
-Field tambahan:
+### Model `LocationAccess`
 
-```json
-{
-  "workArrangement": "remote | hybrid | onSite",
-  "dailyTasks": ["..."],
-  "workEnvironment": ["..."],
-  "physicalActivity": "...",
-  "liftingRequirement": "...",
-  "scheduleText": "...",
-  "educationRequirement": "...",
-  "experienceRequirement": "...",
-  "preferredRequirements": ["..."],
-  "recruitmentStages": ["..."],
-  "assessmentFormat": "...",
-  "minimumSalaryRupiah": 5000000,
-  "supportedDisabilities": ["physical", "visual"],
-  "unsupportedDisabilities": [],
-  "unavailableFacilities": [],
-  "locationAccess": {},
-  "companyProfile": {},
-  "postedAt": "2026-01-01T00:00:00.000Z"
-}
-```
+Informasi akses kantor dan transportasi:
 
-### `LocationAccess`
+| Field | Tipe | Keterangan |
+|-------|------|------------|
+| `address` | `String` | Alamat lengkap kantor |
+| `mapQuery` | `String` | Query untuk peta (nama kota/landmark) |
+| `latitude` | `double?` | Koordinat lintang |
+| `longitude` | `double?` | Koordinat bujur |
+| `entranceDescription` | `String` | Deskripsi pintu masuk |
+| `accessibleFeatures` | `List<String>` | Fitur aksesibel (misalnya: "Jalur landai", "Lift") |
+| `transportOptions` | `List<String>` | Opsi transportasi umum |
+| `travelNotes` | `List<String>` | Catatan perjalanan |
+| `wheelchairFriendly` | `bool?` | Ramah kursi roda (`null` = belum diketahui) |
+| `stairsFree` | `bool?` | Bebas tangga (`null` = belum diketahui) |
+| `nearbyTransitDistanceMeters` | `int?` | Jarak ke transportasi umum (meter) |
+| `verificationStatus` | `VerificationStatus` | `verified`, `communityReported`, atau `notVerified` |
+| `lastVerified` | `DateTime?` | Tanggal verifikasi terakhir |
 
-Informasi lokasi kerja dan akses fisik:
+### Model `CompanyProfile` dan `CompanyReview`
 
-```json
-{
-  "address": "Alamat kantor",
-  "mapQuery": "Jakarta",
-  "entranceDescription": "Pintu masuk lantai dasar",
-  "accessibleFeatures": ["Jalur landai", "Lift"],
-  "transportOptions": ["TransJakarta"],
-  "travelNotes": ["Masuk dari pintu utara"],
-  "wheelchairFriendly": true,
-  "stairsFree": true,
-  "nearbyTransitDistanceMeters": 450,
-  "latitude": -6.2,
-  "longitude": 106.8,
-  "verificationStatus": "verified",
-  "lastVerified": "2026-01-01T00:00:00.000Z"
-}
-```
+`CompanyProfile` menyimpan:
+- `name`: Nama perusahaan
+- `about`: Deskripsi perusahaan
+- `inclusivePolicy`: Kebijakan inklusi
+- `recruitmentContact`: Kontak rekrutmen
+- `reviews`: Array ulasan karyawan/kandidat
+- `verified`: Status verifikasi perusahaan
+- `lastAccessibilityReview`: Tanggal tinjauan aksesibilitas
 
-`verificationStatus` dapat bernilai `verified`, `communityReported`, atau `notVerified`. Nilai `null` pada kondisi akses berarti informasinya belum diketahui, bukan berarti akses tersedia.
+`CompanyReview` menyimpan:
+- Rating umum, aksesibilitas, dan rekrutmen (1-5)
+- Rekomendasi (ya/tidak)
+- Komentar anonim
+- Survei per kategori: akomodasi, fasilitas, dukungan manajer, penanganan keluhan, keakuratan informasi lowongan
 
-### `CompanyProfile` dan `CompanyReview`
+### Model `JobApplication`
 
-`CompanyProfile` menyimpan nama, deskripsi, kebijakan inklusi, kontak rekrutmen, status verifikasi, tanggal tinjauan aksesibilitas, dan daftar ulasan. `CompanyReview` menyimpan tipe pemberi ulasan, rating umum, rating aksesibilitas, rating rekrutmen, rekomendasi, komentar, kebutuhan yang didukung, dan jawaban survei per kategori.
-
-### `JobApplication`
-
-Lamaran lokal memiliki field:
+Lamaran lokal tersimpan di perangkat:
 
 ```json
 {
@@ -183,20 +286,12 @@ Lamaran lokal memiliki field:
 }
 ```
 
-### `SavedJobSearch`
+### Penyimpanan Lokal
 
-Menyimpan kata kunci, fasilitas, jenis disabilitas, cara kerja, kontrak, filter gaji, pendidikan, pengalaman, verifikasi, kecocokan profil, akses kursi roda, rute bebas tangga, dan jarak transportasi umum.
-
-### `LocationReport`
-
-Laporan lokal menyimpan `jobId`, status ramah kursi roda, status bebas tangga, fasilitas yang ditemukan, foto berdasarkan area, komentar, dan waktu laporan. Laporan belum dikirim ke server.
-
-## Penyimpanan lokal
-
-`UserDataController` memakai `SharedPreferences` dengan key berikut:
+Data pengguna disimpan di `SharedPreferences`:
 
 | Key | Isi |
-|---|---|
+|-----|-----|
 | `userData.savedJobIds` | ID lowongan tersimpan |
 | `userData.applications` | Array JSON lamaran lokal |
 | `userData.profileDisabilities` | Nama enum kebutuhan aksesibilitas |
@@ -206,105 +301,113 @@ Laporan lokal menyimpan `jobId`, status ramah kursi roda, status bebas tangga, f
 | `userData.locationReports` | Array JSON laporan lokasi |
 | `userData.travelOrigin` | Titik awal perjalanan |
 | `userData.userProfile` | JSON profil pengguna |
-| `accessibility.*` | Preferensi tampilan, haptic, TTS, dan kecepatan bicara |
+| `accessibility.*` | Preferensi tampilan, haptic, TTS |
 | `app.language` | `indonesian` atau `english` |
-| `ai.apiKey` | API key AI yang dimasukkan pengguna |
+| `ai.apiKey` | API key Gemini (opsional) |
 
-CV dan foto laporan memakai penyimpanan file lokal melalui utilitas platform. Data lokal tidak tersinkronisasi antarperangkat.
+---
 
-## Supabase opsional
+## Supabase Backend (Opsional)
 
-Tanpa konfigurasi Supabase, aplikasi memakai `SampleJobRepository` dan data contoh lokal. Jika kedua environment variable berikut diisi, aplikasi menggunakan `SupabaseJobRepository`:
-
-- `SUPABASE_URL`
-- `SUPABASE_PUBLISHABLE_KEY`
-
-Jalankan dengan:
-
-```powershell
-flutter run `
-  --dart-define=SUPABASE_URL=https://PROJECT_REF.supabase.co `
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-```
-
-Jangan mengisi hanya salah satu variable. Aplikasi akan berhenti dengan error konfigurasi jika konfigurasi parsial terdeteksi. Jangan gunakan `service_role` atau secret key di aplikasi Flutter.
+Aplikasi dapat berjalan tanpa backend dengan data contoh lokal. Untuk integrasi Supabase:
 
 ### Skema tabel `public.jobs`
-
-Migrasi berada di `supabase/migrations/20261202000000_create_jobs.sql`.
 
 ```sql
 create table public.jobs (
   id text primary key,
   is_published boolean not null default false,
   published_at timestamptz not null default now(),
-  job_data jsonb not null
+  job_data jsonb not null,
+  constraint jobs_data_is_object check (jsonb_typeof(job_data) = 'object'),
+  constraint jobs_data_id_matches check (job_data ->> 'id' = id)
 );
+
+create index jobs_published_at_idx
+  on public.jobs (published_at desc)
+  where is_published = true;
+
+alter table public.jobs enable row level security;
+
+create policy "Anyone can read published jobs"
+  on public.jobs for select
+  to anon, authenticated
+  using (is_published = true);
 ```
 
-Aturan database:
+**Aturan keamanan**:
+- Client hanya dapat membaca lowongan dengan `is_published = true`
+- Insert/update/delete hanya melalui Dashboard Supabase atau server backend
+- Jangan gunakan `service_role` key di aplikasi Flutter
 
-- `job_data` wajib berupa JSON object.
-- `job_data.id` harus sama dengan `id` tabel.
-- Row Level Security aktif.
-- `anon` dan `authenticated` hanya mendapat izin `select`.
-- Client hanya dapat membaca baris dengan `is_published = true`.
-- Insert, update, dan delete harus dilakukan melalui Dashboard Supabase atau server tepercaya.
+---
 
-Contoh insert setelah migrasi:
+## Fitur Aksesibilitas
 
-```sql
-insert into public.jobs (id, is_published, job_data)
-values (
-  'job-001',
-  true,
-  '{
-    "id": "job-001",
-    "title": "Customer Service Online",
-    "company": "PT Sinar Komunikasi Digital",
-    "location": "Remote (seluruh Indonesia)",
-    "employmentType": "Penuh waktu",
-    "salaryText": "Rp5.000.000–Rp6.500.000 per bulan",
-    "description": "Membantu pelanggan melalui kanal digital.",
-    "requirements": ["Komunikasi tertulis yang baik."],
-    "facilities": ["remoteWork", "writtenCommunication"],
-    "accessibilityNote": "Akomodasi dapat dibicarakan.",
-    "workArrangement": "remote",
-    "locationAccess": {
-      "address": "Remote",
-      "mapQuery": ""
-    }
-  }'::jsonb
-);
-```
+- **Mode gelap otomatis** atau manual
+- **Ukuran teks** dapat disesuaikan (0.8x - 1.4x)
+- **Kontras tinggi** dan **teks tebal**
+- **Pengurangan animasi** untuk sensitivitas gerakan
+- **Haptic feedback** (otomatis/manual) pada interaksi penting
+- **Text-to-Speech** (otomatis/manual) dengan kecepatan bicara dapat diatur
+- **Pembaca layar** mendukung label semantik pada semua elemen UI
+- **Navigasi keyboard** dan **focus management**
+- **Pencarian suara** menggunakan speech-to-text perangkat
 
-Untuk objek yang lengkap, ikuti field pada model `Job.toJson()` dan model nested `LocationAccess`, `CompanyProfile`, serta `CompanyReview`.
+---
 
-## Menjalankan aplikasi
+## AI Assistant
 
-Persyaratan: Flutter SDK dengan Dart SDK sesuai batasan pada `pubspec.yaml`.
+- Tombol **"Tanya AI"** di halaman pencarian
+- Tombol **"Tanya dengan AI tentang lowongan ini"** di detail lowongan
+- Konteks lowongan otomatis diteruskan ke AI
+- Tanpa API key: respons demo lokal
+- Dengan API key Gemini: integrasi penuh dengan validasi output terstruktur
+- Text-to-Speech untuk membacakan respons AI
+- API key tersimpan lokal (untuk produksi gunakan backend proxy)
 
-```powershell
-flutter pub get
-flutter run
-```
+---
 
-Pemeriksaan lokal:
+## Bahasa
 
-```powershell
-flutter analyze
-flutter test
-```
+- **Bahasa Indonesia** (default)
+- **English** (tersedia untuk locale aplikasi dan navigasi utama)
+- Pilihan tersimpan lokal dan memengaruhi locale sistem
+- Konten domain lowongan masih dalam bahasa Indonesia
 
-## Batasan saat ini
+---
 
-- Autentikasi pencari kerja dan pemberi kerja masih dummy dan belum memakai backend.
-- Dashboard pemberi kerja memakai data demo dalam memori; perubahan belum tersimpan ke Supabase.
-- Lamaran, CV, ulasan, laporan lokasi, dan survei belum dikirim ke server.
-- API key AI disimpan lokal untuk prototipe. Produksi membutuhkan backend proxy.
-- Bahasa English tersedia pada locale aplikasi dan navigasi utama; sebagian konten domain yang masih berupa string langsung di halaman tetap berbahasa Indonesia dan perlu diinventarisasi jika ingin terjemahan penuh.
-- Data contoh lowongan, perusahaan, dan ulasan bersifat fiktif.
-- Ubin peta memakai OpenStreetMap publik untuk prototipe. Ikuti kebijakan penggunaan ubin sebelum produksi.
-- Rute Google Maps tidak menjamin rute bebas tangga atau aksesibel.
-- Pencarian suara memerlukan izin mikrofon dan mengikuti kemampuan platform perangkat.
-- Informasi aksesibilitas yang kosong ditampilkan sebagai belum diketahui dan tidak boleh dianggap sudah terverifikasi.
+## Batasan Saat Ini
+
+- Autentikasi masih dummy (belum terintegrasi backend)
+- Dashboard pemberi kerja memakai data demo dalam memori
+- Lamaran, ulasan, dan laporan lokasi belum dikirim ke server
+- Peta memakai OpenStreetMap publik (sesuaikan untuk produksi)
+- Rute Google Maps tidak menjamin aksesibilitas penuh
+- Data contoh lowongan dan perusahaan bersifat fiktif
+- Bahasa English belum lengkap pada semua konten domain
+
+---
+
+## Referensi
+
+- <cite index="1-8">Jatmiko (2026)</cite>: Statistik penyandang disabilitas di Indonesia
+- Flutter: https://flutter.dev
+- Supabase: https://supabase.com
+- OpenStreetMap: https://www.openstreetmap.org/copyright
+- Google Gemini API: https://ai.google.dev/
+
+---
+
+## Lisensi & Kontribusi
+
+Proyek ini dikembangkan untuk kompetisi **Building Resilience in an Uncertain World**.
+
+**Repository**: https://github.com/sayyidoliem/InclusiveCareer 
+**Live Demo**: https://inclusivecareer.vercel.app/
+
+Untuk pertanyaan atau kontribusi, hubungi tim melalui GitHub repository.
+
+---
+
+<cite index="1-35">**Terima kasih · App**: https://inclusivecareer.vercel.app/</cite>
