@@ -331,7 +331,31 @@ ThemeData buildAppTheme(AccessibilitySettings settings) {
         horizontal: AppSpacing.md,
         vertical: AppSpacing.xs,
       ),
-      labelStyle: tt.labelMedium,
+      backgroundColor: cs.surfaceContainerLow,
+      selectedColor: cs.secondaryContainer,
+      disabledColor: cs.surfaceContainerLow.withValues(alpha: 0.5),
+      checkmarkColor: cs.onSecondaryContainer,
+      deleteIconColor: cs.onSurfaceVariant,
+      iconTheme: IconThemeData(color: cs.primary, size: 18),
+      side: WidgetStateBorderSide.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return BorderSide(color: cs.secondary.withValues(alpha: 0.4));
+        }
+        return BorderSide(color: cs.outlineVariant);
+      }),
+      labelStyle: WidgetStateTextStyle.resolveWith((states) {
+        final base = tt.labelMedium ?? const TextStyle();
+        if (states.contains(WidgetState.disabled)) {
+          return base.copyWith(color: cs.onSurface.withValues(alpha: 0.38));
+        }
+        if (states.contains(WidgetState.selected)) {
+          return base.copyWith(color: cs.onSecondaryContainer);
+        }
+        return base.copyWith(color: cs.onSurface);
+      }),
+      secondaryLabelStyle: tt.labelMedium?.copyWith(
+        color: cs.onSecondaryContainer,
+      ),
     ),
 
     // ── Input / TextField ────────────────────────────────────────────────────
@@ -372,7 +396,12 @@ ThemeData buildAppTheme(AccessibilitySettings settings) {
       elevation: 1,
       shadowColor: cs.outlineVariant,
       indicatorColor: cs.primaryContainer,
-      labelTextStyle: WidgetStateProperty.all(tt.labelMedium),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return tt.labelMedium?.copyWith(color: cs.primary);
+        }
+        return tt.labelMedium?.copyWith(color: cs.onSurfaceVariant);
+      }),
       iconTheme: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return IconThemeData(color: cs.onPrimaryContainer, size: 24);
@@ -403,8 +432,11 @@ ThemeData buildAppTheme(AccessibilitySettings settings) {
     listTileTheme: ListTileThemeData(
       minVerticalPadding: 0,
       contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      titleTextStyle: tt.bodyLarge,
+      titleTextStyle: tt.bodyLarge?.copyWith(color: cs.onSurface),
       subtitleTextStyle: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+      leadingAndTrailingTextStyle: tt.labelMedium?.copyWith(
+        color: cs.onSurfaceVariant,
+      ),
       iconColor: cs.onSurfaceVariant,
     ),
 

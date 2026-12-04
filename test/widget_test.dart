@@ -867,4 +867,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Pencarian otomatis mengikuti'), findsOneWidget);
   });
+
+  test('tema menetapkan warna teks eksplisit pada chip dan ListTile', () {
+    final lightTheme = buildAppTheme(const AccessibilitySettings());
+    expect(
+      lightTheme.listTileTheme.titleTextStyle?.color,
+      lightTheme.colorScheme.onSurface,
+    );
+    final chipUnselectedColor = WidgetStateProperty.resolveAs(
+      lightTheme.chipTheme.labelStyle,
+      <WidgetState>{},
+    )?.color;
+    final chipSelectedColor = WidgetStateProperty.resolveAs(
+      lightTheme.chipTheme.labelStyle,
+      <WidgetState>{WidgetState.selected},
+    )?.color;
+    expect(chipUnselectedColor, lightTheme.colorScheme.onSurface);
+    expect(chipSelectedColor, lightTheme.colorScheme.onSecondaryContainer);
+    expect(chipUnselectedColor, isNot(Colors.white));
+
+    final darkTheme = buildAppTheme(const AccessibilitySettings(darkMode: true));
+    expect(
+      darkTheme.listTileTheme.titleTextStyle?.color,
+      darkTheme.colorScheme.onSurface,
+    );
+  });
+
+  testWidgets('peta lokasi memiliki tombol zoom in, zoom out, dan Google Maps', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    await tester.scrollUntilVisible(
+      find.text('Staf Pengarsipan Data'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Staf Pengarsipan Data'));
+    await tester.pumpAndSettle();
+
+    final detailScrollable = find
+        .descendant(
+          of: find.byKey(const ValueKey('job-detail-list')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Buka di Google Maps'),
+      300,
+      scrollable: detailScrollable,
+    );
+
+    expect(find.byTooltip('Perbesar peta'), findsOneWidget);
+    expect(find.byTooltip('Perkecil peta'), findsOneWidget);
+    expect(find.text('Buka di Google Maps'), findsOneWidget);
+
+    await _tapAboveBottomBar(tester, find.byTooltip('Perbesar peta'));
+    await tester.pumpAndSettle();
+    await _tapAboveBottomBar(tester, find.byTooltip('Perkecil peta'));
+    await tester.pumpAndSettle();
+
+    // Pastikan tombol zoom tidak memicu navigasi ke halaman lokasi.
+    expect(find.text('Detail Lowongan'), findsOneWidget);
+  });
 }
