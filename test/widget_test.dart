@@ -868,23 +868,59 @@ void main() {
     expect(find.textContaining('Pencarian otomatis mengikuti'), findsOneWidget);
   });
 
-  test('tema menetapkan warna teks eksplisit pada chip dan ListTile', () {
+  testWidgets('tema menetapkan warna teks eksplisit pada chip dan ListTile', (
+    tester,
+  ) async {
     final lightTheme = buildAppTheme(const AccessibilitySettings());
     expect(
       lightTheme.listTileTheme.titleTextStyle?.color,
       lightTheme.colorScheme.onSurface,
     );
-    final chipUnselectedColor = WidgetStateProperty.resolveAs(
-      lightTheme.chipTheme.labelStyle,
+    expect(
+      lightTheme.chipTheme.labelStyle?.color,
+      isNotNull,
+    );
+    final chipUnselectedColor = WidgetStateProperty.resolveAs<Color?>(
+      lightTheme.chipTheme.labelStyle?.color,
       <WidgetState>{},
-    )?.color;
-    final chipSelectedColor = WidgetStateProperty.resolveAs(
-      lightTheme.chipTheme.labelStyle,
+    );
+    final chipSelectedColor = WidgetStateProperty.resolveAs<Color?>(
+      lightTheme.chipTheme.labelStyle?.color,
       <WidgetState>{WidgetState.selected},
-    )?.color;
+    );
     expect(chipUnselectedColor, lightTheme.colorScheme.onSurface);
     expect(chipSelectedColor, lightTheme.colorScheme.onSecondaryContainer);
     expect(chipUnselectedColor, isNot(Colors.white));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: lightTheme,
+        home: Scaffold(
+          body: Column(
+            children: [
+              const Chip(label: Text('Chip Biasa')),
+              FilterChip(
+                label: const Text('Filter Terpilih'),
+                selected: true,
+                onSelected: (_) {},
+              ),
+              const ListTile(title: Text('Judul ListTile')),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final chipTextContext = tester.element(find.text('Chip Biasa'));
+    expect(
+      DefaultTextStyle.of(chipTextContext).style.color,
+      lightTheme.colorScheme.onSurface,
+    );
+    final selectedChipContext = tester.element(find.text('Filter Terpilih'));
+    expect(
+      DefaultTextStyle.of(selectedChipContext).style.color,
+      lightTheme.colorScheme.onSecondaryContainer,
+    );
 
     final darkTheme = buildAppTheme(const AccessibilitySettings(darkMode: true));
     expect(

@@ -333,6 +333,7 @@ ThemeData buildAppTheme(AccessibilitySettings settings) {
       ),
       backgroundColor: cs.surfaceContainerLow,
       selectedColor: cs.secondaryContainer,
+      secondarySelectedColor: cs.secondaryContainer,
       disabledColor: cs.surfaceContainerLow.withValues(alpha: 0.5),
       checkmarkColor: cs.onSecondaryContainer,
       deleteIconColor: cs.onSurfaceVariant,
@@ -343,16 +344,17 @@ ThemeData buildAppTheme(AccessibilitySettings settings) {
         }
         return BorderSide(color: cs.outlineVariant);
       }),
-      labelStyle: WidgetStateTextStyle.resolveWith((states) {
-        final base = tt.labelMedium ?? const TextStyle();
-        if (states.contains(WidgetState.disabled)) {
-          return base.copyWith(color: cs.onSurface.withValues(alpha: 0.38));
-        }
-        if (states.contains(WidgetState.selected)) {
-          return base.copyWith(color: cs.onSecondaryContainer);
-        }
-        return base.copyWith(color: cs.onSurface);
-      }),
+      labelStyle: (tt.labelMedium ?? const TextStyle()).copyWith(
+        color: WidgetStateColor.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return cs.onSurface.withValues(alpha: 0.38);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return cs.onSecondaryContainer;
+          }
+          return cs.onSurface;
+        }),
+      ),
       secondaryLabelStyle: tt.labelMedium?.copyWith(
         color: cs.onSecondaryContainer,
       ),

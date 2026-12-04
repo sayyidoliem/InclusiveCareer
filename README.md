@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/images/logo.jpg" alt="InclusiveCareer Logo" width="120" />
+</p>
+
 # InclusiveCareer
 
 > **Cari kerja yang bisa dijangkau dan dijalani.**
@@ -481,7 +485,7 @@ Aplikasi dapat diakses langsung melalui browser (Web PWA) atau dijalankan sebaga
   </tr>
 </table>
 
-### Video Demo
+<!-- ### Video Demo
 
 📹 **[Link video demo akan ditambahkan]**
 
@@ -495,7 +499,7 @@ Demonstrasi lengkap fitur:
 7. Dashboard pemberi kerja
 8. Pengaturan aksesibilitas
 
----
+--- -->
 
 ## Impact & Relevance
 
